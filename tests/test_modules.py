@@ -39,5 +39,5 @@ def test_module(module: str, tmp_path: Path, request: pytest.FixtureRequest) -> 
     TRANSCRIPTS.mkdir(exist_ok=True)
     (TRANSCRIPTS / f"{module}{'-live' if live else ''}.txt").write_text(result.transcript)
     if model and not result.problems:
-        assert module == "02" or model.requests, "no script called the model"
+        assert model.requests, "no script called the model"
     assert not result.problems, "\n\n".join(result.problems)
