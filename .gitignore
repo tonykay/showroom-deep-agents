@@ -41,7 +41,8 @@ yarn.lock
 .localroom-ui.html
 .pids/
 
-# Beads / Dolt files (added by bd init)
-.dolt/
-*.db
-.beads-credential-key
+# Test output
+tests/.transcripts/
+__pycache__/
+.pytest_cache/
+.venv/
