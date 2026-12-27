@@ -20,31 +20,37 @@ Under the hood, `create_deep_agent()` returns a compiled LangGraph graph, giving
 
 == The Four Pillars
 
-Deep Agents is built on four foundational pillars that work together to create capable, reliable agents:
+Four ideas work together to make an agent capable and reliable. Subagents and file tools are there from the start. The system prompt and planning are yours to add.
 
-=== 1. Detailed System Prompt
+=== 1. System Prompt
 
-Every Deep Agent starts with a comprehensive base prompt that teaches the model how to use tools effectively, how to reason about problems, and how to interact with users. This isn't just a simple instruction — it's a carefully crafted guide that shapes agent behavior. You can extend or replace the default prompt to customize your agent's personality and capabilities.
+The system prompt tells the agent who it is, how to work, and what good results look like. Deep Agents doesn't write one for you: what you pass as `system_prompt` is the starting point for everything the agent does. Tools come with their own descriptions, so you can spend your prompt on the role, the process, and the limits. You'll write your own in xref:04-system-prompts-planning.adoc[System Prompts & Planning].
 
 === 2. Planning (TodoListMiddleware)
 
-Rather than reacting blindly to user requests, Deep Agents can create explicit plans using the `write_todos` tool. The TodoListMiddleware enables agents to break down complex tasks into manageable steps, track progress, and adjust plans as they learn more. This is a context engineering strategy that helps agents stay focused and organized across multi-step workflows.
+For complex work, an agent does better with an explicit plan. Planning is opt-in: add `TodoListMiddleware` and the agent gets a `write_todos` tool, along with instructions on when to use it. It can then break a task into steps, track progress, and adjust the plan as it learns more. Leave it out for simple agents, because writing plans costs time and tokens.
 
 === 3. Sub-agents
 
-When a task requires specialized expertise or a focused context window, Deep Agents can spawn ephemeral child agents via the `task` tool. Each subagent gets its own isolated context, tools, and even a different model. This enables powerful delegation patterns where a coordinator agent orchestrates multiple specialist agents, each focused on their domain.
+When a task needs specialized expertise or a focused context window, an agent can start a short-lived child agent with the `task` tool. Each subagent works in its own isolated context and returns only its result. You can also give each one its own prompt, tools, and model, so a coordinator can direct a team of specialists. See xref:07-subagent-fundamentals.adoc[Subagent Fundamentals].
 
 === 4. Filesystem Access
 
-Built-in file tools (`read_file`, `write_file`, `edit_file`, `ls`, `glob`, `grep`, `execute`) give agents the ability to read and modify files, search codebases, and run commands. These tools work with pluggable backends — the default FilesystemBackend provides real disk access, while StateBackend enables in-memory testing. This abstraction makes agents portable and testable.
+Built-in file tools (`ls`, `read_file`, `write_file`, `edit_file`, `delete`, `glob`, `grep`) let the agent keep notes, search content, and produce files. A pluggable _backend_ decides where those files live:
+
+* `StateBackend` is the default. Files exist only in the agent's memory, so nothing on your disk is read or changed.
+* `FilesystemBackend` works with real files in a directory you choose.
+* `LocalShellBackend` does the same and adds the `execute` tool, which runs shell commands on your machine.
+
+You'll compare them in xref:05-filesystem-backends.adoc[Filesystem Tools & Backends].
 
 [mermaid]
 ....
 graph TD
-    A[Deep Agent] --> B[System Prompt]
-    A --> C[Planning / Todos]
-    A --> D[Sub-agents]
-    A --> E[Filesystem / Backends]
+    A[Deep Agent] --> B[System Prompt<br/>you write it]
+    A --> C[Planning / Todos<br/>opt-in]
+    A --> D[Sub-agents<br/>built in]
+    A --> E[Filesystem / Backends<br/>built in]
     D --> F[task tool]
     F --> G[Isolated Context]
 ....
