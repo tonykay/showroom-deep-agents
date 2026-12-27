@@ -93,7 +93,7 @@ Modules known to be broken are listed in `tests/known_failures.py` with their is
 
 ## Python conventions
 
-- Python 3.13, type hints, Pydantic v2 for structured output.
+- Python 3.14, type hints, Pydantic v2 for structured output.
 - `uv` only, never `pip`. Students run `uv run script.py`.
 - Models are `"provider:model-name"` strings read from the environment, so students can switch without editing code:
 

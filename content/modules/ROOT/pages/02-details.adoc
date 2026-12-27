@@ -19,7 +19,7 @@ Deep Agents releases often, and new versions can change how it behaves. This wor
 |The `dcode` terminal agent
 
 |Python
-|3.13
+|3.14
 |Your workshop project
 
 |`uv`
@@ -43,7 +43,7 @@ python3 --version
 Python 3.12.4
 ----
 +
-Don't worry if your system Python is older than 3.13 -- in the next section you'll install `uv`, which can download and manage Python 3.13 for your project automatically without touching your system installation.
+Don't worry if your system Python is older than 3.14 -- in the next section you'll install `uv`, which can download and manage Python 3.14 for your project automatically without touching your system installation.
 
 == Install uv
 
@@ -81,13 +81,13 @@ You should see version **0.13 or later**. If you have an older version, upgrade 
 
 == Create your workshop project
 
-Initialize a new project pinned to Python 3.13. Even if your system Python is an older version, `uv` will automatically download and manage Python 3.13 for this project.
+Initialize a new project pinned to Python 3.14. Even if your system Python is an older version, `uv` will automatically download and manage Python 3.14 for this project.
 
 . Create the project and add Deep Agents:
 +
 [source,role="execute"]
 ----
-uv init --no-package --python 3.13 deep-agents-workshop
+uv init --no-package --python 3.14 deep-agents-workshop
 cd deep-agents-workshop
 uv add "deepagents>=0.7.57,<0.8"
 ----
@@ -95,7 +95,7 @@ uv add "deepagents>=0.7.57,<0.8"
 .Sample output (your results may vary)
 ----
 Initialized project `deep-agents-workshop` at `/home/you/deep-agents-workshop`
-Using CPython 3.13.5
+Using CPython 3.14.11
 Creating virtual environment at: .venv
 Resolved 58 packages in 10ms
 Installed 56 packages in 99ms
@@ -108,7 +108,7 @@ Installed 56 packages in 99ms
 ...
 ----
 +
-This creates an isolated project directory with its own `pyproject.toml`, `.python-version` file (pinned to 3.13), and virtual environment. Your system Python is untouched -- `uv` downloads and caches the correct Python version automatically. The `--no-package` flag keeps the project a simple folder of scripts, which is all this workshop needs.
+This creates an isolated project directory with its own `pyproject.toml`, `.python-version` file (pinned to 3.14), and virtual environment. Your system Python is untouched -- `uv` downloads and caches the correct Python version automatically. The `--no-package` flag keeps the project a simple folder of scripts, which is all this workshop needs.
 
 . Verify which Python the project is using:
 +
@@ -119,10 +119,10 @@ uv run python --version
 +
 .Sample output
 ----
-Python 3.13.5
+Python 3.14.11
 ----
 +
-This should show `Python 3.13.x` regardless of what `python3 --version` reports system-wide.
+This should show `Python 3.14.x` regardless of what `python3 --version` reports system-wide.
 
 TIP: This per-project Python management is one of the key reasons we use `uv` throughout this workshop. Each project gets exactly the Python version it needs, and you can have multiple projects using different versions side by side.
 
@@ -140,6 +140,27 @@ export ANTHROPIC_API_KEY="your-key-here"
 You can create an API key in the https://platform.claude.com[Claude Console], under "API Keys" in your account settings.
 
 NOTE: You'll need this API key set for all modules in this workshop. Consider adding it to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.) to persist it across sessions.
+
+=== Optional: use a different Anthropic endpoint
+
+If your organization provides Claude through its own gateway, point the workshop at it:
+
+. Set the gateway's address, without `/v1` at the end:
++
+[source,role="execute"]
+----
+export ANTHROPIC_BASE_URL="https://your-gateway.example.com"
+----
++
+Use the API key that the gateway gave you as `ANTHROPIC_API_KEY`.
+
+. If the gateway uses different model names, set those too. Keep the `anthropic:` prefix:
++
+[source,role="execute"]
+----
+export DEEPAGENTS_MODEL="anthropic:your-model-name"
+export DEEPAGENTS_FAST_MODEL="anthropic:your-smaller-model-name"
+----
 
 == Validate your setup
 
@@ -168,7 +189,7 @@ Agent type: CompiledStateGraph
 Reply from anthropic:claude-sonnet-5-6: ready
 ----
 +
-If you see a reply from the model, your environment is ready for the workshop. If you see an authentication error instead, check <<_api_key_not_set,your API key>>.
+If you see a reply from the model, your environment is ready for the workshop. If you see `No reply from` instead, look up the error in <<_no_reply,Troubleshooting>>.
 
 == Create the workshop utility
 
@@ -212,7 +233,7 @@ Installed 155 packages in 301ms
 Installed 2 executables: dcode, deepagents-code
 ----
 +
-Deep Agents Code needs Python 3.14, while your workshop project uses 3.13. `uv tool install` gives it its own isolated environment, so the two never conflict.
+`uv tool install` gives Deep Agents Code its own isolated environment, so its packages never conflict with your project's.
 
 . Verify the installation:
 +
@@ -249,17 +270,17 @@ This launches a browser-based interface at http://localhost:8080 that mirrors th
 
 === Python version too old
 
-If `uv run python --version` inside your project still shows an older version, ensure you created the project with the `--python 3.13` flag. You can fix an existing project:
+If `uv run python --version` inside your project still shows an older version, ensure you created the project with the `--python 3.14` flag. You can fix an existing project:
 
 . Pin the Python version and resync:
 +
 [source,role="execute"]
 ----
-uv python pin 3.13
+uv python pin 3.14
 uv sync
 ----
 +
-This tells `uv` to download Python 3.13 and recreate the virtual environment. Your system Python remains unchanged.
+This tells `uv` to download Python 3.14 and recreate the virtual environment. Your system Python remains unchanged.
 
 === A newer package version breaks an example
 
@@ -276,19 +297,37 @@ uv sync --locked --no-dev
 +
 This also installs the packages used by the bonus modules.
 
-[#_api_key_not_set]
-=== API key not set
+[#_no_reply]
+=== No reply from the model
 
-If you see authentication errors when running examples, check your `ANTHROPIC_API_KEY` environment variable:
+The line after `No reply from` says what went wrong:
 
-. Verify the key is set:
+[cols="1,2",options="header"]
+|===
+|The error mentions |What to do
+
+|`no API key`
+|Export `ANTHROPIC_API_KEY` in the terminal you're using.
+
+|`401`
+|The key is wrong or has been revoked. If you use a gateway, check that `ANTHROPIC_BASE_URL` is set and that the key belongs to that gateway.
+
+|`credit balance is too low`
+|Add API credit in the Claude Console. Claude subscriptions don't include API credit.
+
+|`404`
+|The model name or the endpoint address is wrong. Check `DEEPAGENTS_MODEL` and `ANTHROPIC_BASE_URL`.
+
+|`Connection`
+|The endpoint can't be reached. Check your network or VPN, and `ANTHROPIC_BASE_URL`.
+|===
+
+. Check that the key is exported, without printing it:
 +
 [source,role="execute"]
 ----
-echo $ANTHROPIC_API_KEY
+[ -n "$(printenv ANTHROPIC_API_KEY)" ] && echo "Key is exported" || echo "Key is not exported"
 ----
-+
-If this prints an empty line, re-export your API key.
 
 === uv or dcode not on PATH
 
@@ -304,7 +343,7 @@ Then restart your terminal or run `source ~/.bashrc` (or `~/.zshrc`).
 
 Your environment is ready:
 
-* **A workshop project** on Python 3.13, with a tested version of Deep Agents
+* **A workshop project** on Python 3.14, with a tested version of Deep Agents
 * **An API key**, checked with a real reply from the model
 * **`utils.py`**, with helpers for printing agent responses
 * **Deep Agents Code**, the `dcode` terminal agent
