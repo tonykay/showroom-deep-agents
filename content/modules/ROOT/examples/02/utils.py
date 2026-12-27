@@ -1,8 +1,8 @@
 def agent_response(result):
     """Extract the text content from an agent result.
 
-    Handles both string content (Anthropic, OpenAI) and list-of-blocks
-    content (some vLLM/LiteLLM endpoints).
+    Content can be a plain string or a list of blocks, depending on the
+    model and provider.
     """
     content = result["messages"][-1].content
     if isinstance(content, list):

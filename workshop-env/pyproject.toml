@@ -2,7 +2,7 @@
 name = "deep-agents-workshop"
 version = "0.7.0"
 description = "Tested dependency versions for the Deep Agents workshop"
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "deepagents>=0.7.57,<0.8",
     "langchain-openai>=1.8.11,<2",

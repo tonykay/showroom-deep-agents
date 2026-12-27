@@ -5,7 +5,6 @@ module listed here starts passing.
 """
 
 KNOWN_FAILURES: dict[str, int] = {
-    "02": 2,
     "04": 4,
     "09": 9,
     "10": 10,
