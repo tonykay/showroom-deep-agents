@@ -141,6 +141,7 @@ You can create an API key in the https://platform.claude.com[Claude Console], un
 
 NOTE: You'll need this API key set for all modules in this workshop. Consider adding it to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.) to persist it across sessions.
 
+[#_custom_endpoint]
 === Optional: use a different Anthropic endpoint
 
 If your organization provides Claude through its own gateway, point the workshop at it:
@@ -161,6 +162,15 @@ Use the API key that the gateway gave you as `ANTHROPIC_API_KEY`.
 export DEEPAGENTS_MODEL="anthropic:your-model-name"
 export DEEPAGENTS_FAST_MODEL="anthropic:your-smaller-model-name"
 ----
+
+. If the gateway rejects your key or says it's missing, it may only read the key from an `x-api-key` header. The Anthropic library sends an `Authorization` header instead, so add the other one:
++
+[source,role="execute"]
+----
+export ANTHROPIC_CUSTOM_HEADERS="x-api-key: $ANTHROPIC_API_KEY"
+----
++
+Run this after you set the key, and again if the key changes. Other tools that use the Anthropic library, and Claude Code, read this variable too.
 
 == Validate your setup
 
@@ -310,7 +320,7 @@ The line after `No reply from` says what went wrong:
 |Export `ANTHROPIC_API_KEY` in the terminal you're using.
 
 |`401`
-|The key is wrong or has been revoked. If you use a gateway, check that `ANTHROPIC_BASE_URL` is set and that the key belongs to that gateway.
+|The key is wrong or has been revoked. If you use a gateway, check that `ANTHROPIC_BASE_URL` is set and that the key belongs to that gateway. If both are right, the gateway may need the <<_custom_endpoint,`x-api-key` header>>.
 
 |`credit balance is too low`
 |Add API credit in the Claude Console. Claude subscriptions don't include API credit.
