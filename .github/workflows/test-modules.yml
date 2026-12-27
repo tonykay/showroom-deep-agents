@@ -1,0 +1,26 @@
+name: test modules
+
+# Runs the workshop's own scripts against a stand-in model: no API key, no cost.
+on:
+  pull_request:
+    paths:
+      - 'content/**'
+      - 'solutions/**'
+      - 'tests/**'
+      - 'workshop-env/**'
+      - '.github/workflows/test-modules.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - name: run every module
+        run: ~/.local/bin/uv run --locked --project workshop-env pytest tests -n auto

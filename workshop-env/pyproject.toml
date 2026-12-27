@@ -1,0 +1,24 @@
+[project]
+name = "deep-agents-workshop"
+version = "0.7.0"
+description = "Tested dependency versions for the Deep Agents workshop"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "deepagents>=0.7.57,<0.8",
+    "langchain-openai>=1.8.11,<2",
+    "pyyaml>=6.0",
+    # Bonus: tracing
+    "mlflow>=3.19,<4",
+    # Bonus: MCP. langchain-mcp-adapters does not support mcp 2.x yet, and
+    # fastmcp 4 requires mcp 2.x.
+    "fastmcp>=3,<4",
+    "httpx",
+    "langchain-mcp-adapters>=0.3.2,<0.4",
+    "mcp<2",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-xdist>=3"]
+
+[tool.uv]
+package = false

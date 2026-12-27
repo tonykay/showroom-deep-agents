@@ -5,12 +5,14 @@ on:
     branches: [main]
     paths:
       - 'content/**'
+      - 'solutions/**'
       - 'site.yml'
       - '.github/workflows/gh-pages.yml'
   pull_request:
-    branches: [main]
+    branches: [main, 'update/**']
     paths:
       - 'content/**'
+      - 'solutions/**'
       - 'site.yml'
       - '.github/workflows/gh-pages.yml'
   workflow_dispatch:
