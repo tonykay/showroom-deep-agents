@@ -3,7 +3,7 @@ import re
 from deepagents import create_deep_agent
 from utils import agent_response
 
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
+MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-5-6")
 
 agent = create_deep_agent(model=MODEL)
 
