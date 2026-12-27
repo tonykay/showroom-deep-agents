@@ -1,8 +1,8 @@
 = Your First Deep Agent
 :source-highlighter: rouge
 
-You're about to build your first deep agent in under five minutes.
-No complex setup, no boilerplate — just a few lines of code that give you a fully-equipped AI agent with filesystem access, memory, planning, and more.
+You're about to build your first deep agent.
+A few lines of code give you an AI agent that can work with files and hand tasks to subagents. You'll add planning, memory, and your own tools in later modules.
 
 == Learning Objectives
 
@@ -11,7 +11,7 @@ By the end of this module, you will:
 * Create and run a working deep agent with a single function call
 * Understand the structure of agent responses and how to work with message streams
 * Explore the default toolset that comes built into every deep agent
-* Run your first interactive agent session using the CLI
+* Run your first interactive agent session with `dcode`
 
 == Exercise 1: Hello Deep Agent
 
@@ -52,11 +52,11 @@ Here are my available tools:
 
 | Tool | Description |
 |------|-------------|
-| write_todos | Create and manage a structured task list |
 | ls | List files in a directory |
 | read_file | Read file contents, with pagination support |
 | write_file | Create and write a new file |
 | edit_file | Perform exact string replacements in files |
+| delete | Delete a file or directory |
 | glob | Find files matching a pattern (e.g., **/*.py) |
 | grep | Search for a text pattern across files |
 | task | Spawn a subagent to handle a complex task independently |
@@ -66,13 +66,14 @@ NOTE: LLM responses are non-deterministic -- the agent may format or word its ou
 +
 What just happened? The `create_deep_agent()` function gave you a fully-configured LangGraph agent. When you called `invoke()`, the agent processed your message and returned a dictionary with a `messages` key containing the conversation history.
 +
-Notice the tools listed in the output -- these map directly to three of the four pillars:
+Compare the tools in the output with the xref:01-overview.adoc[four pillars]. Two of them are already here:
 +
-* **Pillar 2 — Planning**: `write_todos` creates and manages a structured task list to keep the agent organized on complex, multi-step work
-* **Pillar 3 — Sub-agents**: `task` spawns an isolated subagent to handle a piece of work independently, returning only the result
-* **Pillar 4 — Filesystem**: `read_file`, `write_file`, `edit_file`, `ls`, `glob`, `grep` give the agent full access to read, write, search, and navigate files
+--
+* **Pillar 3 — Sub-agents**: `task` starts an isolated subagent to handle a piece of work, and returns only its result
+* **Pillar 4 — Filesystem**: `ls`, `read_file`, `write_file`, `edit_file`, `delete`, `glob`, and `grep` let the agent work with files. By default those files exist only in the agent's memory, so this agent can't see or change anything on your disk
+--
 +
-And **Pillar 1 — the detailed system prompt**? That's what taught the agent how to describe and use all of these tools in the first place. You don't see it in the tool list, but it's the foundation that makes everything else work.
+The other two are yours to add. This agent has no **system prompt** (Pillar 1) and no **planning** tool (Pillar 2). You'll add both in the next module.
 
 === Choosing your model
 
@@ -80,119 +81,97 @@ You'll notice every script in this workshop defines a `MODEL` constant at the to
 
 [source,python]
 ----
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
+MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-5-6")
 ----
 
 This reads from the `DEEPAGENTS_MODEL` environment variable, falling back to Claude Sonnet if unset. To switch every script in the workshop to a different model, just set the environment variable once:
 
 [source,role="execute"]
 ----
-export DEEPAGENTS_MODEL="ollama:llama3.1:8b"
+export DEEPAGENTS_MODEL="anthropic:claude-haiku-5-5"
 ----
 
-No code changes needed -- every script picks up the new model automatically. To switch back to the default, unset it:
+No code changes needed -- every script picks up the new model automatically. To switch back to the default, unset it. If you set this variable in Module 2 because your gateway uses different model names, set it to that value again instead:
 
 [source,role="execute"]
 ----
 unset DEEPAGENTS_MODEL
 ----
 
-Deep Agents uses a `"provider:model"` format that supports any LiteLLM-compatible provider. Here are some examples:
+Deep Agents uses a `"provider:model"` format and works with any https://docs.langchain.com/oss/python/deepagents/models[LangChain chat model that supports tool calling]. Here are some examples:
 
-[cols="2,3",options="header"]
+[cols="2,3,3",options="header"]
 |===
-|Provider |MODEL value
+|Provider |MODEL value |Extra package
 
 |Anthropic (default)
-|`"anthropic:claude-sonnet-4-6"`
+|`"anthropic:claude-sonnet-5-6"`
+|None
 
-|Anthropic (fast/cheap)
-|`"anthropic:claude-haiku-4-5-20251001"`
+|Anthropic (faster, cheaper)
+|`"anthropic:claude-haiku-5-5"`
+|None
+
+|Google
+|`"google_genai:gemini-4-hydrogen"`
+|None
 
 |OpenAI
-|`"openai:gpt-4o"`
+|`"openai:gpt-5.5"`
+|`uv add langchain-openai`
 
 |Ollama (local)
-|`"ollama:llama3.1:8b"`
+|`"ollama:your-model-name"`
+|`uv add langchain-ollama`
 
-|Ollama (local, larger)
-|`"ollama:qwen2.5:32b"`
-
-|Remote endpoint (vLLM, LiteLLM)
-|`"openai:your-model-name"` + set `OPENAI_API_BASE`
+|OpenAI-compatible endpoint
+|`"openai:your-model-name"`
+|`uv add langchain-openai`
 |===
 
-TIP: If you're using Ollama, make sure it's running locally (`ollama serve`) and that you've pulled the model first (`ollama pull llama3.1:8b`). No API key is needed for local models. Be aware that smaller local models may struggle with complex tool-use tasks in later modules -- the exercises were designed and tested with Claude Sonnet.
+If you see an `ImportError` after switching providers, install the package from the last column. Each provider also needs its own API key, except local models.
+
+TIP: For Ollama, start the server with `ollama serve` and pull a model that supports tool calling first. Small local models may struggle with the later modules. The exercises were designed for Claude Sonnet.
 
 === Using a remote OpenAI-compatible endpoint
 
-If you have access to a vLLM, LiteLLM proxy, or any OpenAI API-compatible endpoint serving models, you can point the entire workshop at it using just environment variables — no code changes needed.
+If you have access to a vLLM, LiteLLM proxy, or any OpenAI API-compatible endpoint serving models, you can point the entire workshop at it with environment variables.
 
-LangChain's OpenAI integration honors the `OPENAI_API_BASE` environment variable. Set it along with your API key and model name:
+. Install the OpenAI integration:
++
+[source,role="execute"]
+----
+uv add langchain-openai
+----
 
+. Set the endpoint, your key, and the model name:
++
 [source,role="execute"]
 ----
 export OPENAI_API_BASE="https://your-llm-endpoint.example.com/v1"
-export OPENAI_API_KEY="sk-your-key-here"
-export DEEPAGENTS_MODEL="openai:gpt-oss-20b"
+export OPENAI_API_KEY="your-key-here"
+export DEEPAGENTS_MODEL="openai:your-model-name"
+export DEEPAGENTS_FAST_MODEL="openai:your-smaller-model-name"
+----
++
+Every script in the workshop now uses your endpoint. The `openai:` prefix selects the OpenAI integration, and `OPENAI_API_BASE` sends its requests to your server. `DEEPAGENTS_FAST_MODEL` is for modules that give subagents a cheaper model.
+
+IMPORTANT: Deep Agents calls `openai:` models through OpenAI's newer Responses API, so your endpoint must offer `/v1/responses`. If it only offers `/v1/chat/completions`, you'll see a `404` error. In that case, build the model yourself in each script and pass it in place of the string:
+
+[source,python]
+----
+from langchain.chat_models import init_chat_model
+
+model = init_chat_model(MODEL, use_responses_api=False)
+agent = create_deep_agent(model=model)
 ----
 
-That's it. Every script in the workshop will now use your remote endpoint instead of the public OpenAI API. The `openai:` prefix tells Deep Agents to use the OpenAI provider, and `OPENAI_API_BASE` redirects it to your endpoint.
-
-For example, if your team runs a LiteLLM proxy serving multiple models:
-
-[source,role="execute"]
-----
-export OPENAI_API_BASE="https://litellm-prod.apps.example.com/v1"
-export OPENAI_API_KEY="sk-your-team-key"
-export DEEPAGENTS_MODEL="openai:llama-scout-17b"
-----
-
-To try different models on the same endpoint, just change `DEEPAGENTS_MODEL` — the endpoint and key stay the same:
-
-[source,role="execute"]
-----
-export DEEPAGENTS_MODEL="openai:qwen3-235b"
-----
-
-This also works for `DEEPAGENTS_FAST_MODEL` in modules that use cheaper models for subagents:
-
-[source,role="execute"]
-----
-export DEEPAGENTS_FAST_MODEL="openai:gpt-oss-20b"
-----
-
-NOTE: Make sure `langchain-openai` is installed (`uv add langchain-openai`). The package is needed for any `openai:` prefixed model, whether it points at OpenAI's API or your own endpoint.
-
-WARNING: **Reasoning models** (OpenAI o-series, `gpt-oss-120b`, `qwen3-235b`, and similar models that produce chain-of-thought tokens) may cause errors or verbose Pydantic warnings when used with Deep Agents. These models return reasoning/thinking tokens that `langchain-openai` cannot parse reliably — ranging from noisy warnings to `TypeError` crashes. Use **non-reasoning models** on your endpoint instead (e.g., `llama-scout-17b`, `minimax-m2`, or `gpt-oss-20b`). If your endpoint offers a "no-think" variant (e.g., `qwen3-235b-no-think`), that may also work.
-
-IMPORTANT: Each provider requires its own LangChain integration package. If you switch providers and see an `ImportError`, install the corresponding package with `uv`:
-
-[cols="1,2",options="header"]
-|===
-|Provider |Install command
-
-|Anthropic
-|Included with `deepagents` (no extra install)
-
-|OpenAI
-|`uv add langchain-openai`
-
-|Ollama
-|`uv add langchain-ollama`
-
-|Google
-|`uv add langchain-google-genai`
-|===
-
-For example, if you see `ImportError: Initializing ChatOllama requires the langchain-ollama package`, just run `uv add langchain-ollama` in your project directory and re-run your script.
-
-Throughout this workshop, we use Anthropic's Claude Sonnet as the default because it handles tool-calling and multi-step reasoning reliably. But because we extract `MODEL` as a constant, you can experiment with any provider at any time.
+NOTE: Whichever model you use, it must support tool calling, and the server must have tool calling turned on. With chat completions, a reasoning model's answers come through but its reasoning text doesn't.
 
 == Exercise 2: Streaming Responses
 
-Most of the time, you'll want to see the agent's response as it's being generated, not all at once.
-Let's switch to streaming mode, and write a haiku about Python.
+So far you've waited for the whole answer before seeing any of it.
+Streaming shows the text while the model is still writing.
 
 . Create a new file:
 +
@@ -229,10 +208,16 @@ Indentation guides the way,
 Pythonic and clear.
 ----
 +
-Instead of `invoke()`, you used `stream()`.
-This returns an event stream in LangGraph's format — each event is a dictionary keyed by the **node name** that produced it (e.g., `"model"`, `"PatchToolCallsMiddleware.before_agent"`). The node's output is itself a dict that may contain a `"messages"` key with the actual content.
+Instead of `invoke()`, you used `stream()` with `stream_mode="messages"`. Each step of the loop gives you two things:
 +
-The code iterates through each event's values, checks for a `"messages"` key inside, and prints any content it finds. You'll see the haiku appear as the agent generates it.
+--
+* `token`: a small piece of the message. Its `text` attribute holds the new text, whichever provider you use.
+* `metadata`: where the piece came from, such as the graph node that produced it.
+--
++
+A haiku is short, so it may appear almost at once. Ask for a longer text to see the effect more clearly.
++
+NOTE: Without `stream_mode`, `stream()` yields one update per completed _step_, such as a model call or a tool call. That's useful for showing progress, but each message arrives whole. See the https://docs.langchain.com/oss/python/deepagents/streaming[streaming guide] for the other modes.
 
 == Exercise 3: Exploring Defaults
 
@@ -268,70 +253,78 @@ uv run explore_tools.py
 +
 .Sample output (your results may vary)
 ----
-write_todos - Create or update a structured task list for tracking progress
 ls - List files and directories at a given path
 read_file - Read the contents of a file with optional pagination
 write_file - Create a new file and write content to it
 edit_file - Replace specific text in an existing file
+delete - Delete a file or directory
 glob - Find files matching a glob pattern
 grep - Search for text across files
 task - Launch a subagent to handle a complex task independently
 ----
 +
-The agent will walk you through its toolbox:
+These built-in tools fall into three groups:
 +
-* **read_file**, **write_file**, **edit_file** — filesystem operations for reading, creating, and modifying files
-* **ls**, **glob**, **grep** — file discovery and search capabilities
-* **execute** — runs shell commands (with safety guardrails)
-* **write_todos** — persists structured memory for task tracking
-* **task** — decomposes complex requests into manageable subtasks
+--
+* **`read_file`**, **`write_file`**, **`edit_file`**, **`delete`** — read and change files
+* **`ls`**, **`glob`**, **`grep`** — find files and search their contents
+* **`task`** — hand a piece of work to a subagent
+--
 +
-These tools aren't just examples — they're production-ready implementations of the four pillars.
-Every deep agent starts with this foundation, so it can handle real work right out of the box.
+Two tools you may have read about are missing, because each needs something you haven't added yet:
++
+* **`execute`** runs shell commands. It appears when the agent has a backend that can run them (xref:05-filesystem-backends.adoc[Filesystem Tools & Backends]).
+* **`write_todos`** keeps a task list. It appears when you add `TodoListMiddleware` (xref:04-system-prompts-planning.adoc[System Prompts & Planning]).
 
-== Exercise 4: CLI First Look
+== Exercise 4: First Look at Deep Agents Code
 
-You've been running agents programmatically, but Deep Agents also comes with a powerful CLI for interactive sessions.
+You've been running agents from Python. Deep Agents Code, which you installed in Module 2, is a ready-made agent you can talk to in your terminal.
 
-. Start the CLI:
+. Start it with the workshop's model:
 +
 [source,role="execute"]
 ----
-deepagents
+dcode -M "${DEEPAGENTS_MODEL:-anthropic:claude-sonnet-5-6}"
 ----
++
+`dcode` doesn't read `DEEPAGENTS_MODEL` itself, so `-M` passes it on.
+
+. The first time you run `dcode`, it asks two setup questions. Type a name or leave it empty, and press kbd:[Enter]. When it asks you to choose a recommended model, press kbd:[Esc] to keep the one you started with.
 +
 .Sample output (your results may vary)
 ----
-Deep Agents CLI v0.2.1
-Using model: anthropic:claude-sonnet-4-6
-
-> _
+ › dcode  v0.2.30
+...
+ >
+...
+ manual  ~/deep-agents-workshop          anthropic:claude-sonnet-5-6 medium
 ----
 +
-You'll see a prompt.
+The bottom line shows the approval mode, your directory, and the model. `manual` means the agent asks before it takes actions such as running a command.
 
-. Type a message like "What tools do you have available?" and press Enter.
+. Type `What tools do you have available?` and press kbd:[Enter].
 +
-Watch the terminal as the agent streams its response.
-If it calls any tools, you'll see those calls displayed in the TUI (text user interface).
-The CLI handles all the streaming, formatting, and event display for you.
+The reply streams in as it's written. You'll see more tools than your Python agent had, because Deep Agents Code adds its own.
 
-. When you're done exploring, type `/exit` to quit the CLI cleanly, or press kbd:[Ctrl+C] to force exit.
+. If it asks you to approve a tool call, choose *Approve* or *Reject*.
 +
-We'll dive deep into the CLI in Module 9, but you'll see CLI examples throughout this workshop.
-It's often the fastest way to test ideas and debug agent behavior.
+WARNING: Unlike your Python agent, `dcode` works with the real files in the directory you started it from. Read each request before you approve it.
+
+. When you're done exploring, type `/quit` and press kbd:[Enter].
+
+You'll learn more in xref:11-cli.adoc[the CLI module].
 
 == Module Summary
 
-In less than five minutes, you've:
+You've:
 
 * Created a working deep agent with a single function call
 * Seen how agent responses are structured as message lists in a dictionary
-* Explored the default toolset that implements the four pillars
-* Run your first interactive CLI session
+* Streamed a response as the model wrote it
+* Explored the built-in tools, and learned which ones you have to add
+* Run your first interactive session with `dcode`
 
-The key takeaway: `create_deep_agent()` gives you a fully-equipped agent out of the box.
-It returns a LangGraph `CompiledStateGraph`, which means you get all of LangGraph's features — streaming, checkpointing, human-in-the-loop, and more — without writing any graph code yourself.
-The four pillars are already operational, ready to handle real tasks.
+The key takeaway: `create_deep_agent()` gives you an agent with file tools and subagents out of the box.
+It returns a LangGraph `CompiledStateGraph`, so LangGraph features such as streaming, checkpointing, and human-in-the-loop are available without writing any graph code yourself.
 
-In the next module, you'll learn how the four-pillar architecture works under the hood and why it makes deep agents different from traditional LLM applications.
+In the next module, you'll add the two missing pillars: xref:04-system-prompts-planning.adoc[a system prompt and planning].
