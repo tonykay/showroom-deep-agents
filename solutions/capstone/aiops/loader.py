@@ -2,7 +2,6 @@ import yaml
 from pathlib import Path
 from tools import execute_remediation, fetch_logs, query_metrics
 
-
 def load_subagents(config_path: Path) -> list:
     """Load subagent definitions from a YAML file.
 

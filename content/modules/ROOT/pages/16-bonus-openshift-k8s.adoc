@@ -126,53 +126,7 @@ This is the key insight: **subagent YAML and memory files are deployed as Config
 [source,role="execute"]
 ----
 cat > solutions/capstone/k8s-deployment.yaml << 'EOF'
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: aiops-agent
-  labels:
-    app: aiops-agent
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: aiops-agent
-  template:
-    metadata:
-      labels:
-        app: aiops-agent
-    spec:
-      containers:
-        - name: agent
-          image: quay.io/YOUR_USER/aiops-agent:latest    # <-- update this
-          ports:
-            - containerPort: 8080
-          env:
-            - name: ANTHROPIC_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: agent-secrets
-                  key: ANTHROPIC_API_KEY
-            - name: DEEPAGENTS_MODEL
-              value: "anthropic:claude-sonnet-4-6"
-          volumeMounts:
-            - name: config
-              mountPath: /app/aiops/subagents.yaml
-              subPath: subagents.yaml
-            - name: config
-              mountPath: /app/aiops/AGENTS.md
-              subPath: AGENTS.md
-          resources:
-            requests:
-              memory: "256Mi"
-              cpu: "250m"
-            limits:
-              memory: "512Mi"
-              cpu: "500m"
-      volumes:
-        - name: config
-          configMap:
-            name: agent-config
+include::example$16/k8s-deployment.yaml[]
 EOF
 ----
 +
@@ -183,20 +137,7 @@ NOTE: Update the `image:` field with your actual registry path from Exercise 1.
 [source,role="execute"]
 ----
 cat > solutions/capstone/k8s-service.yaml << 'EOF'
-apiVersion: v1
-kind: Service
-metadata:
-  name: aiops-agent
-  labels:
-    app: aiops-agent
-spec:
-  selector:
-    app: aiops-agent
-  ports:
-    - port: 8080
-      targetPort: 8080
-      protocol: TCP
-  type: ClusterIP
+include::example$16/k8s-service.yaml[]
 EOF
 ----
 
@@ -318,29 +259,7 @@ This creates a TLS-terminated route using the cluster's wildcard certificate.
 [source,role="execute"]
 ----
 cat > solutions/capstone/k8s-ingress.yaml << 'EOF'
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: aiops-agent
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
-spec:
-  ingressClassName: nginx
-  rules:
-    - host: aiops-agent.example.com    # <-- update this
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: aiops-agent
-                port:
-                  number: 8080
-  tls:
-    - hosts:
-        - aiops-agent.example.com      # <-- update this
-      secretName: aiops-agent-tls
+include::example$16/k8s-ingress.yaml[]
 EOF
 ----
 

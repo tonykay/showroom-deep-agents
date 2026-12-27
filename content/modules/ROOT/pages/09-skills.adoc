@@ -59,27 +59,7 @@ mkdir -p skills/code-review
 [source,role="execute"]
 ----
 cat > skills/code-review/SKILL.md << 'EOF'
----
-name: code-review
-description: Reviews Python code for bugs, security issues, and style problems. Use when asked to review, audit, or check code quality.
----
-
-# Code Review Skill
-
-## Process
-1. Read the code file(s) to review
-2. Check for these categories of issues:
-   - **Bugs**: logic errors, off-by-one, null/None handling
-   - **Security**: injection, hardcoded secrets, unsafe eval/exec
-   - **Style**: naming conventions, function length, complexity
-   - **Performance**: unnecessary loops, missing caching opportunities
-3. Write findings to a review file with severity ratings (critical/warning/info)
-
-## Output Format
-Create a file called `review-{filename}.md` with:
-- Summary (1-2 sentences)
-- Issues table (severity, line, description, suggestion)
-- Overall assessment (approve / request changes)
+include::example$09/skills/code-review/SKILL.md[]
 EOF
 ----
 
@@ -120,21 +100,7 @@ Run::
 [source,role="execute"]
 ----
 cat > test_skill_invocation.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    skills=["./skills/"],
-)
-
-# Request 1: Triggers the code-review skill
-response = agent.run("Review the authentication.py file for security issues")
-
-# Request 2: Unrelated request
-response = agent.run("What's 15 * 23?")
+include::example$09/test_skill_invocation.py[]
 EOF
 ----
 
@@ -142,21 +108,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    skills=["./skills/"],
-)
-
-# Request 1: Triggers the code-review skill
-response = agent.run("Review the authentication.py file for security issues")
-
-# Request 2: Unrelated request
-response = agent.run("What's 15 * 23?")
+include::example$09/test_skill_invocation.py[]
 ----
 ====
 +
@@ -205,25 +157,7 @@ Run::
 [source,role="execute"]
 ----
 cat > test_subagent_skills.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-reviewer_subagent = {
-    "name": "code-reviewer",
-    "description": "Reviews code for quality, security, and style issues.",
-    "system_prompt": "You are a code review specialist.",
-    "skills": ["./skills/"],
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[reviewer_subagent],
-)
-
-response = agent.run("Please review authentication.py")
-print(response)
+include::example$09/test_subagent_skills.py[]
 EOF
 ----
 
@@ -231,25 +165,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-reviewer_subagent = {
-    "name": "code-reviewer",
-    "description": "Reviews code for quality, security, and style issues.",
-    "system_prompt": "You are a code review specialist.",
-    "skills": ["./skills/"],
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[reviewer_subagent],
-)
-
-response = agent.run("Please review authentication.py")
-print(response)
+include::example$09/test_subagent_skills.py[]
 ----
 ====
 +
@@ -288,28 +204,7 @@ Create a second skill source that overrides the default code-review skill with a
 ----
 mkdir -p skills-override/code-review
 cat > skills-override/code-review/SKILL.md << 'EOF'
----
-name: code-review
-description: Reviews Python code with a security-first focus. Use when asked to review, audit, or check code quality.
----
-
-# Security-Focused Code Review Skill
-
-## Process
-1. Read the code file(s) to review
-2. Prioritize security issues:
-   - **Critical**: SQL injection, command injection, path traversal
-   - **High**: hardcoded secrets, weak crypto, authentication bypass
-   - **Medium**: insecure defaults, missing input validation
-   - **Low**: information disclosure, verbose errors
-3. Include secondary checks for bugs and style
-4. Write findings to a review file with CVSS-style severity ratings
-
-## Output Format
-Create a file called `security-review-{filename}.md` with:
-- Executive summary highlighting critical issues
-- Detailed findings table (CVSS score, line, vulnerability type, remediation)
-- Security posture assessment (critical/needs improvement/acceptable)
+include::example$09/skills-override/code-review/SKILL.md[]
 EOF
 ----
 
@@ -322,18 +217,7 @@ Run::
 [source,role="execute"]
 ----
 cat > test_skill_layering.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    skills=["./skills/", "./skills-override/"],
-)
-
-response = agent.run("Review the authentication.py file")
-print(response)
+include::example$09/test_skill_layering.py[]
 EOF
 ----
 
@@ -341,18 +225,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    skills=["./skills/", "./skills-override/"],
-)
-
-response = agent.run("Review the authentication.py file")
-print(response)
+include::example$09/test_skill_layering.py[]
 ----
 ====
 +
@@ -389,18 +262,7 @@ Create a skill whose instructions tell the agent to use the `task` tool with spe
 ----
 mkdir -p skills/research-and-write
 cat > skills/research-and-write/SKILL.md << 'EOF'
----
-name: research-and-write
-description: Researches a topic and produces a written summary. Use when asked to write about a topic that requires current information.
----
-
-# Research and Write Skill
-
-## Process
-1. Use the `task` tool with `subagent_type: "researcher"` to gather information
-2. Review the research results
-3. Use the `task` tool with `subagent_type: "writer"` to produce polished content
-4. Review the final output and make any necessary edits
+include::example$09/skills/research-and-write/SKILL.md[]
 EOF
 ----
 
@@ -413,18 +275,7 @@ Run::
 [source,role="execute"]
 ----
 cat > test_skill_delegation.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    skills=["./skills/"],
-)
-
-response = agent.run("Write a summary about progressive disclosure in AI agents")
-print(response)
+include::example$09/test_skill_delegation.py[]
 EOF
 ----
 
@@ -432,18 +283,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    skills=["./skills/"],
-)
-
-response = agent.run("Write a summary about progressive disclosure in AI agents")
-print(response)
+include::example$09/test_skill_delegation.py[]
 ----
 ====
 +

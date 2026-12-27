@@ -46,33 +46,7 @@ Run::
 [source,role="execute"]
 ----
 cat > research_demo.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-researcher = {
-    "name": "researcher",
-    "description": "Use this subagent to research topics and gather information. It focuses on finding facts and summarizing them clearly.",
-    "system_prompt": """You are a research assistant. When given a topic:
-1. Break it down into key aspects
-2. Provide factual, well-organized information
-3. Cite your reasoning
-4. Keep responses concise but thorough""",
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[researcher],
-)
-
-result = agent.invoke({"messages": [("user",
-    "Research the key differences between REST and GraphQL APIs. "
-    "Delegate this to your research subagent."
-)]})
-
-print(agent_response(result))
+include::example$07/research_demo.py[]
 EOF
 ----
 
@@ -80,33 +54,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-researcher = {
-    "name": "researcher",
-    "description": "Use this subagent to research topics and gather information. It focuses on finding facts and summarizing them clearly.",
-    "system_prompt": """You are a research assistant. When given a topic:
-1. Break it down into key aspects
-2. Provide factual, well-organized information
-3. Cite your reasoning
-4. Keep responses concise but thorough""",
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[researcher],
-)
-
-result = agent.invoke({"messages": [("user",
-    "Research the key differences between REST and GraphQL APIs. "
-    "Delegate this to your research subagent."
-)]})
-
-print(agent_response(result))
+include::example$07/research_demo.py[]
 ----
 ====
 
@@ -178,39 +126,7 @@ Run::
 [source,role="execute"]
 ----
 cat > inspect_delegation.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-researcher = {
-    "name": "researcher",
-    "description": "Use this subagent to research topics and gather information. It focuses on finding facts and summarizing them clearly.",
-    "system_prompt": """You are a research assistant. When given a topic:
-1. Break it down into key aspects
-2. Provide factual, well-organized information
-3. Cite your reasoning
-4. Keep responses concise but thorough""",
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[researcher],
-)
-
-result = agent.invoke({"messages": [("user",
-    "Research the key differences between REST and GraphQL APIs. "
-    "Delegate this to your research subagent."
-)]})
-
-print("=== Delegation Analysis ===\n")
-for msg in result["messages"]:
-    if hasattr(msg, 'tool_calls') and msg.tool_calls:
-        for tc in msg.tool_calls:
-            if tc['name'] == 'task':
-                print(f"Delegated to: {tc['args'].get('subagent_type')}")
-                print(f"Task description: {tc['args'].get('description')[:100]}...")
-                print()
+include::example$07/inspect_delegation.py[]
 EOF
 ----
 
@@ -218,39 +134,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-researcher = {
-    "name": "researcher",
-    "description": "Use this subagent to research topics and gather information. It focuses on finding facts and summarizing them clearly.",
-    "system_prompt": """You are a research assistant. When given a topic:
-1. Break it down into key aspects
-2. Provide factual, well-organized information
-3. Cite your reasoning
-4. Keep responses concise but thorough""",
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[researcher],
-)
-
-result = agent.invoke({"messages": [("user",
-    "Research the key differences between REST and GraphQL APIs. "
-    "Delegate this to your research subagent."
-)]})
-
-print("=== Delegation Analysis ===\n")
-for msg in result["messages"]:
-    if hasattr(msg, 'tool_calls') and msg.tool_calls:
-        for tc in msg.tool_calls:
-            if tc['name'] == 'task':
-                print(f"Delegated to: {tc['args'].get('subagent_type')}")
-                print(f"Task description: {tc['args'].get('description')[:100]}...")
-                print()
+include::example$07/inspect_delegation.py[]
 ----
 ====
 
@@ -284,49 +168,7 @@ Run::
 [source,role="execute"]
 ----
 cat > routing_demo.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-fact_finder = {
-    "name": "fact_finder",
-    "description": "Use this subagent to find quick facts, definitions, and basic information. Best for straightforward lookups.",
-    "system_prompt": "You provide concise, factual answers. Focus on clarity and brevity.",
-}
-
-deep_analyst = {
-    "name": "deep_analyst",
-    "description": "Use this subagent for complex analysis requiring critical thinking, trade-off evaluation, and nuanced reasoning.",
-    "system_prompt": "You perform deep analysis. Consider multiple perspectives, evaluate trade-offs, and provide thorough reasoning.",
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[fact_finder, deep_analyst],
-)
-
-# Ambiguous task 1
-result1 = agent.invoke({"messages": [("user", "What is REST?")]})
-
-print("=== Task 1: What is REST? ===")
-for msg in result1["messages"]:
-    if hasattr(msg, 'tool_calls') and msg.tool_calls:
-        for tc in msg.tool_calls:
-            if tc['name'] == 'task':
-                print(f"Routed to: {tc['args'].get('subagent_type')}\n")
-
-# Ambiguous task 2
-result2 = agent.invoke({"messages": [("user",
-    "Should I use REST or GraphQL for my new API? Consider team expertise, tooling, and long-term maintenance.")]})
-
-print("=== Task 2: REST vs GraphQL decision ===")
-for msg in result2["messages"]:
-    if hasattr(msg, 'tool_calls') and msg.tool_calls:
-        for tc in msg.tool_calls:
-            if tc['name'] == 'task':
-                print(f"Routed to: {tc['args'].get('subagent_type')}\n")
+include::example$07/routing_demo.py[]
 EOF
 ----
 
@@ -334,49 +176,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-fact_finder = {
-    "name": "fact_finder",
-    "description": "Use this subagent to find quick facts, definitions, and basic information. Best for straightforward lookups.",
-    "system_prompt": "You provide concise, factual answers. Focus on clarity and brevity.",
-}
-
-deep_analyst = {
-    "name": "deep_analyst",
-    "description": "Use this subagent for complex analysis requiring critical thinking, trade-off evaluation, and nuanced reasoning.",
-    "system_prompt": "You perform deep analysis. Consider multiple perspectives, evaluate trade-offs, and provide thorough reasoning.",
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[fact_finder, deep_analyst],
-)
-
-# Ambiguous task 1
-result1 = agent.invoke({"messages": [("user", "What is REST?")]})
-
-print("=== Task 1: What is REST? ===")
-for msg in result1["messages"]:
-    if hasattr(msg, 'tool_calls') and msg.tool_calls:
-        for tc in msg.tool_calls:
-            if tc['name'] == 'task':
-                print(f"Routed to: {tc['args'].get('subagent_type')}\n")
-
-# Ambiguous task 2
-result2 = agent.invoke({"messages": [("user",
-    "Should I use REST or GraphQL for my new API? Consider team expertise, tooling, and long-term maintenance.")]})
-
-print("=== Task 2: REST vs GraphQL decision ===")
-for msg in result2["messages"]:
-    if hasattr(msg, 'tool_calls') and msg.tool_calls:
-        for tc in msg.tool_calls:
-            if tc['name'] == 'task':
-                print(f"Routed to: {tc['args'].get('subagent_type')}\n")
+include::example$07/routing_demo.py[]
 ----
 ====
 
@@ -407,38 +207,7 @@ Run::
 [source,role="execute"]
 ----
 cat > routing_demo2.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-fact_finder = {
-    "name": "fact_finder",
-    "description": "Use this subagent for ANY API-related questions, whether simple or complex.",
-    "system_prompt": "You provide concise, factual answers. Focus on clarity and brevity.",
-}
-
-deep_analyst = {
-    "name": "deep_analyst",
-    "description": "Use this subagent for non-API analysis requiring critical thinking.",
-    "system_prompt": "You perform deep analysis. Consider multiple perspectives, evaluate trade-offs, and provide thorough reasoning.",
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[fact_finder, deep_analyst],
-)
-
-result = agent.invoke({"messages": [("user",
-    "Should I use REST or GraphQL for my new API? Consider team expertise, tooling, and long-term maintenance.")]})
-
-print("=== With changed descriptions ===")
-for msg in result["messages"]:
-    if hasattr(msg, 'tool_calls') and msg.tool_calls:
-        for tc in msg.tool_calls:
-            if tc['name'] == 'task':
-                print(f"Routed to: {tc['args'].get('subagent_type')}\n")
+include::example$07/routing_demo2.py[]
 EOF
 ----
 
@@ -446,38 +215,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-fact_finder = {
-    "name": "fact_finder",
-    "description": "Use this subagent for ANY API-related questions, whether simple or complex.",
-    "system_prompt": "You provide concise, factual answers. Focus on clarity and brevity.",
-}
-
-deep_analyst = {
-    "name": "deep_analyst",
-    "description": "Use this subagent for non-API analysis requiring critical thinking.",
-    "system_prompt": "You perform deep analysis. Consider multiple perspectives, evaluate trade-offs, and provide thorough reasoning.",
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[fact_finder, deep_analyst],
-)
-
-result = agent.invoke({"messages": [("user",
-    "Should I use REST or GraphQL for my new API? Consider team expertise, tooling, and long-term maintenance.")]})
-
-print("=== With changed descriptions ===")
-for msg in result["messages"]:
-    if hasattr(msg, 'tool_calls') and msg.tool_calls:
-        for tc in msg.tool_calls:
-            if tc['name'] == 'task':
-                print(f"Routed to: {tc['args'].get('subagent_type')}\n")
+include::example$07/routing_demo2.py[]
 ----
 ====
 
@@ -511,41 +249,7 @@ Run::
 [source,role="execute"]
 ----
 cat > model_routing.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-FAST_MODEL = os.environ.get("DEEPAGENTS_FAST_MODEL", "anthropic:claude-haiku-4-5-20251001")
-
-researcher = {
-    "name": "researcher",
-    "description": "Research topics and gather factual information.",
-    "system_prompt": "You are a research assistant. Provide clear, organized facts.",
-    "model": FAST_MODEL,
-}
-
-analyst = {
-    "name": "analyst",
-    "description": "Perform deep analysis requiring careful reasoning.",
-    "system_prompt": "You are an analytical expert. Consider multiple angles, evaluate trade-offs, and provide thorough reasoning.",
-    "model": MODEL,
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[researcher, analyst],
-)
-
-# Simple research task -> Haiku
-result1 = agent.invoke({"messages": [("user", "What are the main features of Python?")]})
-print("Task 1 complete (routed to researcher/Haiku)\n")
-
-# Complex analysis -> Sonnet
-result2 = agent.invoke({"messages": [("user",
-    "Analyze whether Python or Rust is better for building a high-performance data processing pipeline. "
-    "Consider performance, developer productivity, ecosystem maturity, and hiring.")]})
-print("Task 2 complete (routed to analyst/Sonnet)\n")
+include::example$07/model_routing.py[]
 EOF
 ----
 
@@ -553,41 +257,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-FAST_MODEL = os.environ.get("DEEPAGENTS_FAST_MODEL", "anthropic:claude-haiku-4-5-20251001")
-
-researcher = {
-    "name": "researcher",
-    "description": "Research topics and gather factual information.",
-    "system_prompt": "You are a research assistant. Provide clear, organized facts.",
-    "model": FAST_MODEL,
-}
-
-analyst = {
-    "name": "analyst",
-    "description": "Perform deep analysis requiring careful reasoning.",
-    "system_prompt": "You are an analytical expert. Consider multiple angles, evaluate trade-offs, and provide thorough reasoning.",
-    "model": MODEL,
-}
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[researcher, analyst],
-)
-
-# Simple research task -> Haiku
-result1 = agent.invoke({"messages": [("user", "What are the main features of Python?")]})
-print("Task 1 complete (routed to researcher/Haiku)\n")
-
-# Complex analysis -> Sonnet
-result2 = agent.invoke({"messages": [("user",
-    "Analyze whether Python or Rust is better for building a high-performance data processing pipeline. "
-    "Consider performance, developer productivity, ecosystem maturity, and hiring.")]})
-print("Task 2 complete (routed to analyst/Sonnet)\n")
+include::example$07/model_routing.py[]
 ----
 ====
 
@@ -627,30 +297,7 @@ Run::
 [source,role="execute"]
 ----
 cat > default_subagent.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-# No subagents defined
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[],  # Empty list
-)
-
-result = agent.invoke({"messages": [("user",
-    "Delegate this task to a subagent: Calculate the factorial of 10 and explain the result."
-)]})
-
-print("=== Result ===")
-print(agent_response(result))
-print("\n=== Delegation ===")
-for msg in result["messages"]:
-    if hasattr(msg, 'tool_calls') and msg.tool_calls:
-        for tc in msg.tool_calls:
-            if tc['name'] == 'task':
-                print(f"Routed to: {tc['args'].get('subagent_type')}")
+include::example$07/default_subagent.py[]
 EOF
 ----
 
@@ -658,30 +305,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-# No subagents defined
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=[],  # Empty list
-)
-
-result = agent.invoke({"messages": [("user",
-    "Delegate this task to a subagent: Calculate the factorial of 10 and explain the result."
-)]})
-
-print("=== Result ===")
-print(agent_response(result))
-print("\n=== Delegation ===")
-for msg in result["messages"]:
-    if hasattr(msg, 'tool_calls') and msg.tool_calls:
-        for tc in msg.tool_calls:
-            if tc['name'] == 'task':
-                print(f"Routed to: {tc['args'].get('subagent_type')}")
+include::example$07/default_subagent.py[]
 ----
 ====
 

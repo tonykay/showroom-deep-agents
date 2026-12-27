@@ -23,14 +23,7 @@ mkdir -p cli-project/.deepagents/skills
 [source,role="execute"]
 ----
 cat > cli-project/.deepagents/AGENTS.md << 'EOF'
-# Project Context
-
-This is a code analysis project. When working in this project:
-
-- Focus on Python code quality and best practices
-- Use the researcher subagent for gathering information
-- Use the analyst subagent for deep code analysis
-- Apply code-explainer and code-reviewer skills when appropriate
+include::example$23/cli-project/deepagents/AGENTS-example.md[]
 EOF
 ----
 +
@@ -77,19 +70,7 @@ Each subagent lives in its own directory under `.deepagents/agents/`. The direct
 [source,role="execute"]
 ----
 cat > cli-project/.deepagents/agents/researcher/AGENTS.md << 'EOF'
----
-name: researcher
-description: Research topics and gather factual information. Use for quick lookups, definitions, and background research.
-model: anthropic:claude-haiku-4-5-20251001
----
-
-You are a research assistant. Your job is to find and summarize information clearly.
-
-## Your Process
-1. Break down the question into searchable aspects
-2. Provide factual, well-organized information
-3. Keep responses concise — summaries, not essays
-4. Cite your reasoning when making claims
+include::example$23/cli-project/deepagents/agents/researcher/AGENTS-example.md[]
 EOF
 ----
 
@@ -98,19 +79,7 @@ EOF
 [source,role="execute"]
 ----
 cat > cli-project/.deepagents/agents/analyst/AGENTS.md << 'EOF'
----
-name: analyst
-description: Perform deep analysis requiring critical thinking, trade-off evaluation, and nuanced reasoning. Use for complex questions.
-model: anthropic:claude-sonnet-4-6
----
-
-You are an analytical expert. Your job is to provide thorough, multi-perspective analysis.
-
-## Your Process
-1. Consider the question from multiple angles
-2. Evaluate trade-offs explicitly
-3. Support conclusions with reasoning
-4. Acknowledge uncertainty where it exists
+include::example$23/cli-project/deepagents/agents/analyst/AGENTS-example.md[]
 EOF
 ----
 +
@@ -171,13 +140,7 @@ Every delegation to the default `general-purpose` subagent uses your main agent'
 ----
 mkdir -p .deepagents/agents/general-purpose
 cat > .deepagents/agents/general-purpose/AGENTS.md << 'EOF'
----
-name: general-purpose
-description: General-purpose agent for research and multi-step tasks
-model: anthropic:claude-haiku-4-5-20251001
----
-
-You are a general-purpose assistant. Complete tasks efficiently and return concise summaries. Do not include raw data or intermediate results — focus on the final answer.
+include::example$23/deepagents/agents/general-purpose/AGENTS-example.md[]
 EOF
 ----
 +
@@ -296,14 +259,7 @@ The CLI picks up MCP server configuration from `.mcp.json` in your project root 
 [source,role="execute"]
 ----
 cat > .mcp.json << 'EOF'
-{
-  "mcpServers": {
-    "docs-langchain": {
-      "type": "http",
-      "url": "https://docs.langchain.com/mcp"
-    }
-  }
-}
+include::example$23/mcp.json[]
 EOF
 ----
 +
@@ -368,13 +324,7 @@ cat review_and_explain.txt
 [source,role="execute"]
 ----
 cat > analyze.sh << 'SCRIPT'
-#!/bin/bash
-echo "=== Code Review ==="
-cat "$1" | deepagents --skill code-reviewer -n "review this code" -q
-
-echo ""
-echo "=== Beginner Explanation ==="
-cat "$1" | deepagents --skill code-explainer -n "explain for a beginner" -q
+include::example$23/analyze.sh[]
 SCRIPT
 chmod +x analyze.sh
 ----
@@ -442,19 +392,7 @@ And immediately have a working agent with:
 [source,role="execute"]
 ----
 cat > .deepagents/agents/researcher/AGENTS.md << 'EOF'
----
-name: researcher
-description: Research topics and gather factual information. Use for quick lookups, definitions, and background research.
-model: anthropic:claude-sonnet-4-6
----
-
-You are a research assistant. Your job is to find and summarize information clearly.
-
-## Your Process
-1. Break down the question into searchable aspects
-2. Provide factual, well-organized information
-3. Keep responses concise — summaries, not essays
-4. Cite your reasoning when making claims
+include::example$23/deepagents/agents/researcher/AGENTS-example.md[]
 EOF
 ----
 +
@@ -480,59 +418,7 @@ Run::
 [source,role="execute"]
 ----
 cat > load_agents_md.py << 'EOF'
-import os
-import re
-from pathlib import Path
-
-
-def load_agents_md(agents_dir: Path) -> list:
-    """Load subagent definitions from AGENTS.md files.
-
-    Each subdirectory in agents_dir should contain an AGENTS.md
-    with YAML frontmatter (name, description, model) and a
-    markdown body (system_prompt).
-
-    Same env var override as the YAML loader:
-    {NAME}_MODEL overrides the frontmatter model.
-    """
-    subagents = []
-    for agent_dir in sorted(agents_dir.iterdir()):
-        agents_md = agent_dir / "AGENTS.md"
-        if not agents_md.is_file():
-            continue
-
-        text = agents_md.read_text()
-
-        # Parse YAML frontmatter between --- markers
-        match = re.match(r'^---\s*\n(.*?)\n---\s*\n(.*)', text, re.DOTALL)
-        if not match:
-            continue
-
-        frontmatter, body = match.groups()
-
-        # Simple YAML parsing for flat key: value pairs
-        meta = {}
-        for line in frontmatter.strip().splitlines():
-            if ':' in line:
-                key, val = line.split(':', 1)
-                meta[key.strip()] = val.strip()
-
-        name = meta.get("name", agent_dir.name)
-        subagent = {
-            "name": name,
-            "description": meta.get("description", ""),
-            "system_prompt": body.strip(),
-        }
-
-        # Model: env var override, then frontmatter, then inherit
-        env_key = f"{name.upper().replace('-', '_')}_MODEL"
-        model = os.environ.get(env_key, meta.get("model"))
-        if model:
-            subagent["model"] = model
-
-        subagents.append(subagent)
-
-    return subagents
+include::example$23/load_agents_md.py[]
 EOF
 ----
 
@@ -540,59 +426,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-import re
-from pathlib import Path
-
-
-def load_agents_md(agents_dir: Path) -> list:
-    """Load subagent definitions from AGENTS.md files.
-
-    Each subdirectory in agents_dir should contain an AGENTS.md
-    with YAML frontmatter (name, description, model) and a
-    markdown body (system_prompt).
-
-    Same env var override as the YAML loader:
-    {NAME}_MODEL overrides the frontmatter model.
-    """
-    subagents = []
-    for agent_dir in sorted(agents_dir.iterdir()):
-        agents_md = agent_dir / "AGENTS.md"
-        if not agents_md.is_file():
-            continue
-
-        text = agents_md.read_text()
-
-        # Parse YAML frontmatter between --- markers
-        match = re.match(r'^---\s*\n(.*?)\n---\s*\n(.*)', text, re.DOTALL)
-        if not match:
-            continue
-
-        frontmatter, body = match.groups()
-
-        # Simple YAML parsing for flat key: value pairs
-        meta = {}
-        for line in frontmatter.strip().splitlines():
-            if ':' in line:
-                key, val = line.split(':', 1)
-                meta[key.strip()] = val.strip()
-
-        name = meta.get("name", agent_dir.name)
-        subagent = {
-            "name": name,
-            "description": meta.get("description", ""),
-            "system_prompt": body.strip(),
-        }
-
-        # Model: env var override, then frontmatter, then inherit
-        env_key = f"{name.upper().replace('-', '_')}_MODEL"
-        model = os.environ.get(env_key, meta.get("model"))
-        if model:
-            subagent["model"] = model
-
-        subagents.append(subagent)
-
-    return subagents
+include::example$23/load_agents_md.py[]
 ----
 ====
 
@@ -605,34 +439,7 @@ Run::
 [source,role="execute"]
 ----
 cat > project_agent.py << 'EOF'
-import os
-from pathlib import Path
-from deepagents import create_deep_agent
-from load_agents_md import load_agents_md
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-# Load subagents from .deepagents/agents/ AGENTS.md files
-subagents = load_agents_md(Path(".deepagents/agents"))
-
-# Load skills from .deepagents/skills/
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=subagents,
-    skills=[".deepagents/skills/"],
-)
-
-print(f"Loaded {len(subagents)} subagents:")
-for sa in subagents:
-    print(f"  {sa['name']} ({sa.get('model', 'inherited')})")
-
-result = agent.invoke({"messages": [("user",
-    "Research the Observer design pattern, then explain it for a beginner."
-)]})
-
-from utils import agent_response, delegation_trace
-print(delegation_trace(result, subagents=subagents))
-print(agent_response(result))
+include::example$23/project_agent.py[]
 EOF
 ----
 
@@ -640,34 +447,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from pathlib import Path
-from deepagents import create_deep_agent
-from load_agents_md import load_agents_md
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-# Load subagents from .deepagents/agents/ AGENTS.md files
-subagents = load_agents_md(Path(".deepagents/agents"))
-
-# Load skills from .deepagents/skills/
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=subagents,
-    skills=[".deepagents/skills/"],
-)
-
-print(f"Loaded {len(subagents)} subagents:")
-for sa in subagents:
-    print(f"  {sa['name']} ({sa.get('model', 'inherited')})")
-
-result = agent.invoke({"messages": [("user",
-    "Research the Observer design pattern, then explain it for a beginner."
-)]})
-
-from utils import agent_response, delegation_trace
-print(delegation_trace(result, subagents=subagents))
-print(agent_response(result))
+include::example$23/project_agent.py[]
 ----
 ====
 

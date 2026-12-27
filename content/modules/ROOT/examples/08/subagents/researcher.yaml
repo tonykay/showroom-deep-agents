@@ -1,0 +1,8 @@
+description: >
+  ALWAYS use this first to research any topic before writing content.
+  Searches the web for current information, statistics, and sources.
+model: anthropic:claude-haiku-4-5-20251001
+system_prompt: |
+  You are a research assistant...
+tools:
+  - web_search

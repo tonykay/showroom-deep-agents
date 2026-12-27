@@ -1,6 +1,5 @@
 from langchain_core.tools import tool
 
-
 @tool
 def execute_remediation(action: str, target: str) -> str:
     """Execute a remediation action on a target system.
@@ -12,7 +11,6 @@ def execute_remediation(action: str, target: str) -> str:
         target: The target service or component
     """
     return f"[SIMULATED] Executed '{action}' on '{target}' — success"
-
 
 @tool
 def fetch_logs(service: str, minutes: int = 30) -> str:
@@ -31,7 +29,6 @@ def fetch_logs(service: str, minutes: int = 30) -> str:
 [{service}] 2026-03-30T14:22:18Z INFO Service restarted by orchestrator
 [{service}] 2026-03-30T14:22:20Z WARN Connection pool re-initializing (0/100 connections)
 [{service}] 2026-03-30T14:22:25Z ERROR Connection pool exhausted again after restart"""
-
 
 @tool
 def query_metrics(service: str, metric: str) -> str:

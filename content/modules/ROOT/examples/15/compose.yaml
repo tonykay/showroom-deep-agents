@@ -1,0 +1,35 @@
+services:
+  agent:
+    build: .
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - DEEPAGENTS_MODEL=${DEEPAGENTS_MODEL:-anthropic:claude-sonnet-4-6}
+      - LANGFUSE_PUBLIC_KEY=pk-lf-local
+      - LANGFUSE_SECRET_KEY=sk-lf-local
+      - LANGFUSE_HOST=http://langfuse:3000
+    depends_on:
+      - langfuse
+
+  langfuse:
+    image: langfuse/langfuse:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/langfuse
+      - NEXTAUTH_SECRET=secret
+      - SALT=salt
+      - NEXTAUTH_URL=http://localhost:3000
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=langfuse
+    volumes:
+      - langfuse-data:/var/lib/postgresql/data
+
+volumes:
+  langfuse-data:

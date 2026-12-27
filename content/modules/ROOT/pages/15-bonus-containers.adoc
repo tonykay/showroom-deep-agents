@@ -21,39 +21,7 @@ The Dockerfile follows a multi-stage pattern that works for any Deep Agent proje
 [source,role="execute"]
 ----
 cat > solutions/capstone/Dockerfile << 'EOF'
-# Stage 1: Install dependencies
-FROM python:3.13-slim AS builder
-
-# Install uv for fast dependency management
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
-
-WORKDIR /app
-
-# Copy dependency files first (layer caching)
-COPY pyproject.toml uv.lock ./
-
-# Install dependencies into the virtual environment
-RUN uv sync --frozen --no-dev
-
-# Stage 2: Runtime image
-FROM python:3.13-slim
-
-WORKDIR /app
-
-# Copy the virtual environment from builder
-COPY --from=builder /app/.venv /app/.venv
-
-# Copy application code
-COPY aiops/ ./aiops/
-
-# Add venv to PATH
-ENV PATH="/app/.venv/bin:$PATH"
-
-# Default model (override with -e DEEPAGENTS_MODEL=...)
-ENV DEEPAGENTS_MODEL="anthropic:claude-sonnet-4-6"
-
-# Run the agent
-CMD ["python", "aiops/agent.py"]
+include::example$15/Dockerfile.txt[]
 EOF
 ----
 +
@@ -67,14 +35,7 @@ Let's break down what's reusable vs. capstone-specific:
 [source,role="execute"]
 ----
 cat > solutions/capstone/pyproject.toml << 'EOF'
-[project]
-name = "aiops-agent"
-version = "0.1.0"
-requires-python = ">=3.13"
-dependencies = [
-    "deepagents>=0.4.12",
-    "pyyaml>=6.0",
-]
+include::example$15/pyproject.toml[]
 EOF
 ----
 
@@ -174,41 +135,7 @@ In production you'll want observability alongside your agent. Let's add LangFuse
 [source,role="execute"]
 ----
 cat > solutions/capstone/compose.yaml << 'EOF'
-services:
-  agent:
-    build: .
-    environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - DEEPAGENTS_MODEL=${DEEPAGENTS_MODEL:-anthropic:claude-sonnet-4-6}
-      - LANGFUSE_PUBLIC_KEY=pk-lf-local
-      - LANGFUSE_SECRET_KEY=sk-lf-local
-      - LANGFUSE_HOST=http://langfuse:3000
-    depends_on:
-      - langfuse
-
-  langfuse:
-    image: langfuse/langfuse:latest
-    ports:
-      - "3000:3000"
-    environment:
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/langfuse
-      - NEXTAUTH_SECRET=secret
-      - SALT=salt
-      - NEXTAUTH_URL=http://localhost:3000
-    depends_on:
-      - db
-
-  db:
-    image: postgres:16-alpine
-    environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=langfuse
-    volumes:
-      - langfuse-data:/var/lib/postgresql/data
-
-volumes:
-  langfuse-data:
+include::example$15/compose.yaml[]
 EOF
 ----
 

@@ -41,18 +41,7 @@ The CLI discovers skills from several directories, checked in this order (later 
 ----
 mkdir -p skills/hello-skill
 cat > skills/hello-skill/SKILL.md << 'EOF'
----
-name: hello-skill
-description: Format greetings in different styles — formal, casual, or pirate
----
-
-When asked to greet someone, format the greeting based on the requested style:
-
-- **formal**: "Dear [Name], I hope this message finds you well."
-- **casual**: "Hey [Name]! What's up?"
-- **pirate**: "Ahoy, [Name]! Ye scurvy dog!"
-
-Always include the person's name. If no style is specified, default to casual.
+include::example$22/skills/hello-skill/SKILL.md[]
 EOF
 ----
 
@@ -107,20 +96,7 @@ The agent should default to casual. If the output isn't what you expect — mayb
 [source,role="execute"]
 ----
 cat > skills/hello-skill/SKILL.md << 'EOF'
----
-name: hello-skill
-description: Format greetings in different styles — formal, casual, or pirate
----
-
-When asked to greet someone, format the greeting based on the requested style:
-
-- **formal**: "Dear [Name], I hope this message finds you well."
-- **casual**: "Hey [Name]! What's up?"
-- **pirate**: "Ahoy, [Name]! Ye scurvy dog!"
-
-Always include the person's name. If no style is specified, default to casual.
-
-IMPORTANT: Output ONLY the greeting line. No preamble, no explanation, no extra text.
+include::example$22/skills/hello-skill/SKILL-2.md[]
 EOF
 ----
 
@@ -149,34 +125,7 @@ Let's build something useful: a skill that explains code at a chosen level of de
 ----
 mkdir -p skills/code-explainer
 cat > skills/code-explainer/SKILL.md << 'EOF'
----
-name: code-explainer
-description: Explain code at a chosen level — beginner, intermediate, or expert
----
-
-When given code to explain, adapt your explanation to the requested level:
-
-## Beginner
-- Explain what every line does in plain English
-- Define technical terms when you use them
-- Use analogies to everyday concepts
-- Assume no programming background
-
-## Intermediate
-- Focus on the logic flow and design patterns
-- Explain why things are done this way, not just what they do
-- Mention relevant standard library or framework concepts
-- Assume familiarity with the language basics
-
-## Expert
-- Focus on performance characteristics, edge cases, and trade-offs
-- Discuss algorithmic complexity where relevant
-- Note any subtle bugs or improvements
-- Assume deep language and ecosystem knowledge
-
-If no level is specified, default to intermediate.
-
-Format: Start with a one-sentence summary, then the detailed explanation.
+include::example$22/skills/code-explainer/SKILL.md[]
 EOF
 ----
 
@@ -244,14 +193,7 @@ The same skills work in non-interactive mode — pipe input, get output, no TUI.
 [source,role="execute"]
 ----
 cat > sample_code.py << 'EOF'
-from functools import lru_cache
-
-@lru_cache(maxsize=128)
-def expensive_lookup(key: str) -> dict:
-    # Simulate a slow database query
-    import time
-    time.sleep(0.1)
-    return {"key": key, "value": f"result_{key}"}
+include::example$22/sample_code.py[]
 EOF
 ----
 +
@@ -300,30 +242,7 @@ Let's add a second skill so the agent has a choice of capabilities.
 ----
 mkdir -p skills/code-reviewer
 cat > skills/code-reviewer/SKILL.md << 'EOF'
----
-name: code-reviewer
-description: Review code for bugs, security issues, and improvements
----
-
-When asked to review code, provide structured feedback:
-
-## Review Checklist
-1. **Bugs** — logic errors, off-by-one, null/undefined risks
-2. **Security** — injection, secrets in code, unsafe deserialization
-3. **Performance** — unnecessary allocations, O(n^2) where O(n) exists
-4. **Readability** — naming, complexity, missing context
-5. **Testing** — what tests would you add?
-
-## Output Format
-For each finding:
-- **Category**: [Bug/Security/Performance/Readability/Testing]
-- **Location**: function or line reference
-- **Issue**: what's wrong
-- **Fix**: concrete suggestion
-
-End with a summary: "X findings: N bugs, N security, N performance, N readability, N testing suggestions."
-
-If no issues found in a category, skip it. Be specific — no vague advice.
+include::example$22/skills/code-reviewer/SKILL.md[]
 EOF
 ----
 
@@ -382,24 +301,7 @@ Run::
 [source,role="execute"]
 ----
 cat > skill_bridge.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response, delegation_trace
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-# Point the SDK at the same skills directory the CLI uses
-agent = create_deep_agent(
-    model=MODEL,
-    skills=["./skills/"],
-)
-
-result = agent.invoke({"messages": [("user",
-    "Explain what a Python decorator does, for a beginner."
-)]})
-
-print(delegation_trace(result))
-print(agent_response(result))
+include::example$22/skill_bridge.py[]
 EOF
 ----
 
@@ -407,24 +309,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response, delegation_trace
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-# Point the SDK at the same skills directory the CLI uses
-agent = create_deep_agent(
-    model=MODEL,
-    skills=["./skills/"],
-)
-
-result = agent.invoke({"messages": [("user",
-    "Explain what a Python decorator does, for a beginner."
-)]})
-
-print(delegation_trace(result))
-print(agent_response(result))
+include::example$22/skill_bridge.py[]
 ----
 ====
 

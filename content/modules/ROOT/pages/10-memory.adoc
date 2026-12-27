@@ -20,24 +20,7 @@ Unlike skills (which are loaded on demand), memory from AGENTS.md is always pres
 [source,role="execute"]
 ----
 cat > AGENTS.md << 'EOF'
-# Project Context
-
-This is a Python REST API project using FastAPI and SQLAlchemy.
-
-## Coding Standards
-- Use type hints on all functions
-- Write docstrings for public functions
-- Use async/await for database operations
-- Follow PEP 8 naming conventions
-
-## Architecture
-- `src/` contains application code
-- `tests/` contains pytest test files
-- `alembic/` contains database migrations
-
-## Known Issues
-- The user authentication module needs rate limiting (TODO)
-- Database connection pooling is not yet configured
+include::example$10/AGENTS-example.md[]
 EOF
 ----
 
@@ -61,22 +44,7 @@ Run::
 [source,role="execute"]
 ----
 cat > test_memory.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    memory=["./AGENTS.md"],
-)
-
-result = agent.invoke({"messages": [("user",
-    "What coding standards should I follow in this project?"
-)]})
-
-print(agent_response(result))
+include::example$10/test_memory.py[]
 EOF
 ----
 
@@ -84,22 +52,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    memory=["./AGENTS.md"],
-)
-
-result = agent.invoke({"messages": [("user",
-    "What coding standards should I follow in this project?"
-)]})
-
-print(agent_response(result))
+include::example$10/test_memory.py[]
 ----
 ====
 
@@ -134,23 +87,7 @@ Run::
 [source,role="execute"]
 ----
 cat > update_memory.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    memory=["./AGENTS.md"],
-)
-
-result = agent.invoke({"messages": [("user",
-    "I just decided we should also use Pydantic V2 for all data validation. "
-    "Update the project's AGENTS.md to include this coding standard."
-)]})
-
-print(agent_response(result))
+include::example$10/update_memory.py[]
 EOF
 ----
 
@@ -158,23 +95,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    memory=["./AGENTS.md"],
-)
-
-result = agent.invoke({"messages": [("user",
-    "I just decided we should also use Pydantic V2 for all data validation. "
-    "Update the project's AGENTS.md to include this coding standard."
-)]})
-
-print(agent_response(result))
+include::example$10/update_memory.py[]
 ----
 ====
 
@@ -241,10 +162,7 @@ This layering pattern is useful for:
 ----
 mkdir -p ~/.deepagents
 cat > ~/.deepagents/AGENTS.md << 'EOF'
-# User Preferences
-- I prefer concise responses
-- Show code examples rather than lengthy explanations
-- Always use uv, never pip
+include::example$10/home/deepagents/AGENTS-example.md[]
 EOF
 ----
 
@@ -257,22 +175,7 @@ Run::
 [source,role="execute"]
 ----
 cat > layered_memory.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    memory=["./AGENTS.md", "~/.deepagents/AGENTS.md"],
-)
-
-result = agent.invoke({"messages": [("user",
-    "How should I install dependencies for this project?"
-)]})
-
-print(agent_response(result))
+include::example$10/layered_memory.py[]
 EOF
 ----
 
@@ -280,22 +183,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-agent = create_deep_agent(
-    model=MODEL,
-    memory=["./AGENTS.md", "~/.deepagents/AGENTS.md"],
-)
-
-result = agent.invoke({"messages": [("user",
-    "How should I install dependencies for this project?"
-)]})
-
-print(agent_response(result))
+include::example$10/layered_memory.py[]
 ----
 ====
 
@@ -348,36 +236,7 @@ Run::
 [source,role="execute"]
 ----
 cat > full_stack.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-FAST_MODEL = os.environ.get("DEEPAGENTS_FAST_MODEL", "anthropic:claude-haiku-4-5-20251001")
-
-subagents = [
-    {
-        "name": "researcher",
-        "description": "Research topics and gather information.",
-        "system_prompt": "You are a research assistant.",
-        "model": FAST_MODEL,
-    }
-]
-
-agent = create_deep_agent(
-    model=MODEL,
-    memory=["./AGENTS.md"],
-    skills=["./skills/"],
-    subagents=subagents,
-)
-
-result = agent.invoke({"messages": [("user",
-    "Research the latest FastAPI best practices for async database operations, "
-    "then review our authentication.py file against those best practices. "
-    "Make sure your review follows our project's coding standards."
-)]})
-
-print(agent_response(result))
+include::example$10/full_stack.py[]
 EOF
 ----
 
@@ -385,36 +244,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-FAST_MODEL = os.environ.get("DEEPAGENTS_FAST_MODEL", "anthropic:claude-haiku-4-5-20251001")
-
-subagents = [
-    {
-        "name": "researcher",
-        "description": "Research topics and gather information.",
-        "system_prompt": "You are a research assistant.",
-        "model": FAST_MODEL,
-    }
-]
-
-agent = create_deep_agent(
-    model=MODEL,
-    memory=["./AGENTS.md"],
-    skills=["./skills/"],
-    subagents=subagents,
-)
-
-result = agent.invoke({"messages": [("user",
-    "Research the latest FastAPI best practices for async database operations, "
-    "then review our authentication.py file against those best practices. "
-    "Make sure your review follows our project's coding standards."
-)]})
-
-print(agent_response(result))
+include::example$10/full_stack.py[]
 ----
 ====
 
@@ -472,38 +302,7 @@ Run::
 [source,role="execute"]
 ----
 cat > multi_provider.py << 'EOF'
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-subagents = [
-    {
-        "name": "researcher",
-        "description": "Research topics using web search.",
-        "system_prompt": "You are a research assistant.",
-        "model": "openai:gpt-4o",
-    },
-    {
-        "name": "analyst",
-        "description": "Deep analysis requiring careful reasoning.",
-        "system_prompt": "You are an analytical expert.",
-        "model": MODEL,
-    },
-]
-
-agent = create_deep_agent(
-    model=MODEL,
-    memory=["./AGENTS.md"],
-    subagents=subagents,
-)
-
-result = agent.invoke({"messages": [("user",
-    "Research the top 3 Python async frameworks and have the analyst compare them."
-)]})
-
-print(agent_response(result))
+include::example$10/multi_provider.py[]
 EOF
 ----
 
@@ -511,38 +310,7 @@ Code Preview::
 +
 [source,python]
 ----
-import os
-from deepagents import create_deep_agent
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-subagents = [
-    {
-        "name": "researcher",
-        "description": "Research topics using web search.",
-        "system_prompt": "You are a research assistant.",
-        "model": "openai:gpt-4o",
-    },
-    {
-        "name": "analyst",
-        "description": "Deep analysis requiring careful reasoning.",
-        "system_prompt": "You are an analytical expert.",
-        "model": MODEL,
-    },
-]
-
-agent = create_deep_agent(
-    model=MODEL,
-    memory=["./AGENTS.md"],
-    subagents=subagents,
-)
-
-result = agent.invoke({"messages": [("user",
-    "Research the top 3 Python async frameworks and have the analyst compare them."
-)]})
-
-print(agent_response(result))
+include::example$10/multi_provider.py[]
 ----
 ====
 

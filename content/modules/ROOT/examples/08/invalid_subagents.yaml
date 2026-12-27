@@ -1,0 +1,4 @@
+researcher:
+  description: "Too short"  # Less than 10 chars
+  system_prompt: "Also short"  # Less than 20 chars
+  model: anthropic:claude-haiku-4-5-20251001

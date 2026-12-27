@@ -67,12 +67,7 @@ cd yaml_demo
 [source,role="execute"]
 ----
 cat > tools.py << 'EOF'
-from langchain_core.tools import tool
-
-@tool
-def web_search(query: str, max_results: int = 5) -> str:
-    """Search the web for information on a topic."""
-    return f"[Simulated search results for: {query}]\n- Result 1: {query} overview\n- Result 2: {query} best practices\n- Result 3: {query} common patterns"
+include::example$08/tools.py[]
 EOF
 ----
 
@@ -81,55 +76,7 @@ EOF
 [source,role="execute"]
 ----
 cat > loader.py << 'EOF'
-import os
-import yaml
-from pathlib import Path
-from tools import web_search
-
-def load_subagents(config_path: Path) -> list:
-    """Load subagent definitions from a YAML file.
-
-    Maps tool name strings in YAML to actual tool objects.
-    This is a custom utility—deepagents doesn't natively
-    load subagents from files.
-
-    Model precedence (highest wins):
-      1. Environment variable: {NAME}_MODEL (e.g. RESEARCHER_MODEL)
-      2. YAML model: field
-      3. No model — inherits from the main agent
-    """
-    # Registry of available tools
-    available_tools = {
-        "web_search": web_search,
-    }
-
-    with open(config_path) as f:
-        config = yaml.safe_load(f)
-
-    subagents = []
-    for name, spec in config.items():
-        subagent = {
-            "name": name,
-            "description": spec["description"],
-            "system_prompt": spec["system_prompt"],
-        }
-
-        # Model: check env var override first, then YAML, then inherit
-        # e.g. "researcher" checks RESEARCHER_MODEL
-        #      "fact-checker" checks FACT_CHECKER_MODEL
-        env_key = f"{name.upper().replace('-', '_')}_MODEL"
-        model = os.environ.get(env_key, spec.get("model"))
-        if model:
-            subagent["model"] = model
-
-        # Optional: tools
-        if "tools" in spec:
-            # Map tool name strings to actual tool objects
-            subagent["tools"] = [available_tools[t] for t in spec["tools"]]
-
-        subagents.append(subagent)
-
-    return subagents
+include::example$08/loader.py[]
 EOF
 ----
 
@@ -138,23 +85,7 @@ EOF
 [source,role="execute"]
 ----
 cat > subagents.yaml << 'EOF'
-researcher:
-  description: >
-    ALWAYS use this first to research any topic before writing content.
-    Searches the web for current information, statistics, and sources.
-  model: anthropic:claude-haiku-4-5-20251001
-  system_prompt: |
-    You are a research assistant. You have access to web_search tool.
-
-    ## Your Tools
-    - web_search(query, max_results=5) - Search the web
-
-    ## Your Process
-    1. Use web_search to find information on the topic
-    2. Make 2-3 targeted searches with specific queries
-    3. Synthesize findings into a clear summary
-  tools:
-    - web_search
+include::example$08/subagents.yaml[]
 EOF
 ----
 
@@ -167,27 +98,7 @@ Run::
 [source,role="execute"]
 ----
 cat > demo.py << 'EOF'
-import os
-from pathlib import Path
-from deepagents import create_deep_agent
-from loader import load_subagents
-from utils import agent_response
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-# Load subagents from YAML
-subagents = load_subagents(Path("subagents.yaml"))
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=subagents,
-)
-
-result = agent.invoke({"messages": [("user",
-    "Research the key benefits of YAML for configuration management."
-)]})
-
-print(agent_response(result))
+include::example$08/demo.py[]
 EOF
 ----
 
@@ -195,24 +106,7 @@ Code Preview::
 +
 [source,python]
 ----
-from pathlib import Path
-from deepagents import create_deep_agent
-from loader import load_subagents
-from utils import agent_response
-
-# Load subagents from YAML
-subagents = load_subagents(Path("subagents.yaml"))
-
-agent = create_deep_agent(
-    model="anthropic:claude-sonnet-4-6",
-    subagents=subagents,
-)
-
-result = agent.invoke({"messages": [("user",
-    "Research the key benefits of YAML for configuration management."
-)]})
-
-print(agent_response(result))
+include::example$08/demo.py[]
 ----
 ====
 
@@ -249,56 +143,7 @@ Let's extend the pattern with a full content creation pipeline: researcher, writ
 [source,role="execute"]
 ----
 cat > subagents.yaml << 'EOF'
-researcher:
-  description: >
-    ALWAYS use this first to research any topic before writing content.
-    Searches the web for current information, statistics, and sources.
-  model: anthropic:claude-haiku-4-5-20251001
-  system_prompt: |
-    You are a research assistant. You have access to web_search tool.
-
-    ## Your Tools
-    - web_search(query, max_results=5) - Search the web
-
-    ## Your Process
-    1. Use web_search to find information on the topic
-    2. Make 2-3 targeted searches with specific queries
-    3. Synthesize findings into a clear summary
-  tools:
-    - web_search
-
-writer:
-  description: >
-    Use this to write clear, engaging content based on research.
-    Transforms facts and findings into readable prose.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a technical writer. Your goal is to create clear,
-    engaging content that explains complex topics accessibly.
-
-    ## Your Process
-    1. Review the research provided
-    2. Organize information logically
-    3. Write in a conversational, friendly tone
-    4. Use examples and analogies when helpful
-    5. Keep paragraphs short and scannable
-
-reviewer:
-  description: >
-    Use this to review content for quality, accuracy, and completeness.
-    Provides constructive feedback and suggests improvements.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a content reviewer. Your goal is to ensure quality,
-    accuracy, and readability.
-
-    ## Your Review Criteria
-    - Accuracy: Are facts correct and well-supported?
-    - Clarity: Is the writing clear and easy to follow?
-    - Completeness: Does it cover the topic thoroughly?
-    - Tone: Is it appropriate for the audience?
-
-    Provide specific, actionable feedback.
+include::example$08/subagents-2.yaml[]
 EOF
 ----
 
@@ -311,30 +156,7 @@ Run::
 [source,role="execute"]
 ----
 cat > content_pipeline.py << 'EOF'
-import os
-from pathlib import Path
-from deepagents import create_deep_agent
-from loader import load_subagents
-from utils import agent_response, delegation_trace
-
-MODEL = os.environ.get("DEEPAGENTS_MODEL", "anthropic:claude-sonnet-4-6")
-
-# Load all three subagents
-subagents = load_subagents(Path("subagents.yaml"))
-
-agent = create_deep_agent(
-    model=MODEL,
-    subagents=subagents,
-)
-
-result = agent.invoke({"messages": [("user",
-    "Create a 3-paragraph explanation of microservices architecture. "
-    "First research the topic, then write the content, then review it for quality."
-)]})
-
-# Show which subagents were called, their models, and in what order
-print(delegation_trace(result, subagents=subagents))
-print(agent_response(result))
+include::example$08/content_pipeline.py[]
 EOF
 ----
 
@@ -342,25 +164,7 @@ Code Preview::
 +
 [source,python]
 ----
-from pathlib import Path
-from deepagents import create_deep_agent
-from loader import load_subagents
-from utils import agent_response
-
-# Load all three subagents
-subagents = load_subagents(Path("subagents.yaml"))
-
-agent = create_deep_agent(
-    model="anthropic:claude-sonnet-4-6",
-    subagents=subagents,
-)
-
-result = agent.invoke({"messages": [("user",
-    "Create a 3-paragraph explanation of microservices architecture. "
-    "First research the topic, then write the content, then review it for quality."
-)]})
-
-print(agent_response(result))
+include::example$08/content_pipeline.py[]
 ----
 ====
 
@@ -409,56 +213,7 @@ Here's where the pattern truly shines: config-driven iteration without code chan
 [source,role="execute"]
 ----
 cat > subagents.yaml << 'EOF'
-researcher:
-  description: >
-    ALWAYS use this first to research any topic before writing content.
-    Searches the web for current information, statistics, and sources.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a research assistant. You have access to web_search tool.
-
-    ## Your Tools
-    - web_search(query, max_results=5) - Search the web
-
-    ## Your Process
-    1. Use web_search to find information on the topic
-    2. Make 2-3 targeted searches with specific queries
-    3. Synthesize findings into a clear summary
-  tools:
-    - web_search
-
-writer:
-  description: >
-    Use this to write clear, engaging content based on research.
-    Transforms facts and findings into readable prose.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a technical writer. Your goal is to create clear,
-    engaging content that explains complex topics accessibly.
-
-    ## Your Process
-    1. Review the research provided
-    2. Organize information logically
-    3. Write in a conversational, friendly tone
-    4. Use examples and analogies when helpful
-    5. Keep paragraphs short and scannable
-
-reviewer:
-  description: >
-    Use this to review content for quality, accuracy, and completeness.
-    Provides constructive feedback and suggests improvements.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a content reviewer. Your goal is to ensure quality,
-    accuracy, and readability.
-
-    ## Your Review Criteria
-    - Accuracy: Are facts correct and well-supported?
-    - Clarity: Is the writing clear and easy to follow?
-    - Completeness: Does it cover the topic thoroughly?
-    - Tone: Is it appropriate for the audience?
-
-    Provide specific, actionable feedback.
+include::example$08/subagents-3.yaml[]
 EOF
 ----
 
@@ -487,55 +242,7 @@ The researcher now uses Sonnet, producing deeper, more nuanced research.
 [source,role="execute"]
 ----
 cat > subagents.yaml << 'EOF'
-researcher:
-  description: >
-    ALWAYS use this first to research any topic before writing content.
-    Searches the web for current information, statistics, and sources.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a research assistant. You have access to web_search tool.
-
-    ## Your Tools
-    - web_search(query, max_results=5) - Search the web
-
-    ## Your Process
-    1. Use web_search to find information on the topic
-    2. Make 2-3 targeted searches with specific queries
-    3. Synthesize findings into a clear summary
-  tools:
-    - web_search
-
-writer:
-  description: >
-    Use this to write technical documentation in a practical, example-driven style.
-    Focus on actionable insights and concrete use cases.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a technical writer specializing in practical, example-driven content.
-
-    ## Your Process
-    1. Review the research provided
-    2. Lead with practical use cases
-    3. Use concrete examples and code snippets when relevant
-    4. Keep it actionable—readers should know what to do next
-    5. Avoid abstract explanations; prefer specifics
-
-reviewer:
-  description: >
-    Use this to review content for quality, accuracy, and completeness.
-    Provides constructive feedback and suggests improvements.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a content reviewer. Your goal is to ensure quality,
-    accuracy, and readability.
-
-    ## Your Review Criteria
-    - Accuracy: Are facts correct and well-supported?
-    - Clarity: Is the writing clear and easy to follow?
-    - Completeness: Does it cover the topic thoroughly?
-    - Tone: Is it appropriate for the audience?
-
-    Provide specific, actionable feedback.
+include::example$08/subagents-4.yaml[]
 EOF
 ----
 
@@ -566,61 +273,7 @@ The writer now produces more practical, example-driven content.
 [source,role="execute"]
 ----
 cat > subagents.yaml << 'EOF'
-researcher:
-  description: >
-    ALWAYS use this first to research any topic before writing content.
-    Searches the web for current information, statistics, and sources.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a research assistant. You have access to web_search tool.
-
-    ## Your Tools
-    - web_search(query, max_results=5) - Search the web
-
-    ## Your Process
-    1. Use web_search to find information on the topic
-    2. Make 2-3 targeted searches with specific queries
-    3. Synthesize findings into a clear summary
-  tools:
-    - web_search
-
-writer:
-  description: >
-    Use this to write technical documentation in a practical, example-driven style.
-    Focus on actionable insights and concrete use cases.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a technical writer specializing in practical, example-driven content.
-
-    ## Your Process
-    1. Review the research provided
-    2. Lead with practical use cases
-    3. Use concrete examples and code snippets when relevant
-    4. Keep it actionable—readers should know what to do next
-    5. Avoid abstract explanations; prefer specifics
-
-reviewer:
-  description: >
-    Use this to review content for quality, accuracy, and completeness.
-    Provides constructive feedback and suggests improvements.
-  model: anthropic:claude-sonnet-4-6
-  system_prompt: |
-    You are a strict content reviewer. Your goal is to ensure
-    the highest quality, accuracy, and readability.
-
-    ## Your Review Criteria
-    - Accuracy: Are facts correct and well-supported?
-    - Clarity: Is the writing clear and easy to follow?
-    - Completeness: Does it cover the topic thoroughly?
-    - Tone: Is it appropriate for the audience?
-    - Examples: Are there enough concrete examples?
-
-    ## Your Standards
-    - Flag any vague or abstract statements
-    - Require concrete examples for all claims
-    - Demand clarity in every sentence
-
-    Provide specific, actionable feedback with high standards.
+include::example$08/subagents-5.yaml[]
 EOF
 ----
 
@@ -742,22 +395,11 @@ For 8+ subagents, split into separate files:
 ----
 mkdir -p subagents
 cat > subagents/researcher.yaml << 'EOF'
-description: >
-  ALWAYS use this first to research any topic before writing content.
-  Searches the web for current information, statistics, and sources.
-model: anthropic:claude-haiku-4-5-20251001
-system_prompt: |
-  You are a research assistant...
-tools:
-  - web_search
+include::example$08/subagents/researcher.yaml[]
 EOF
 
 cat > subagents/writer.yaml << 'EOF'
-description: >
-  Use this to write clear, engaging content based on research.
-model: anthropic:claude-sonnet-4-6
-system_prompt: |
-  You are a technical writer...
+include::example$08/subagents/writer.yaml[]
 EOF
 ----
 
@@ -766,44 +408,7 @@ EOF
 [source,role="execute"]
 ----
 cat > loader_v2.py << 'EOF'
-import os
-import yaml
-from pathlib import Path
-from tools import web_search
-
-def load_subagents_from_dir(dir_path: Path) -> list:
-    """Load subagent definitions from a directory of YAML files.
-
-    Same env var override as loader.py — {NAME}_MODEL overrides YAML.
-    """
-    available_tools = {
-        "web_search": web_search,
-    }
-
-    subagents = []
-    for yaml_file in sorted(dir_path.glob("*.yaml")):
-        with open(yaml_file) as f:
-            spec = yaml.safe_load(f)
-
-        name = yaml_file.stem  # filename without extension
-        subagent = {
-            "name": name,
-            "description": spec["description"],
-            "system_prompt": spec["system_prompt"],
-        }
-
-        # Model: env var override, then YAML, then inherit
-        env_key = f"{name.upper().replace('-', '_')}_MODEL"
-        model = os.environ.get(env_key, spec.get("model"))
-        if model:
-            subagent["model"] = model
-
-        if "tools" in spec:
-            subagent["tools"] = [available_tools[t] for t in spec["tools"]]
-
-        subagents.append(subagent)
-
-    return subagents
+include::example$08/loader_v2.py[]
 EOF
 ----
 
@@ -816,40 +421,7 @@ As your YAML configs grow, validation becomes critical. Use Pydantic V2 to catch
 [source,role="execute"]
 ----
 cat > validation.py << 'EOF'
-import yaml
-from pathlib import Path
-from pydantic import BaseModel, Field, RootModel, ValidationError
-
-class SubAgentConfig(BaseModel):
-    """Schema for a single subagent in YAML."""
-    description: str = Field(min_length=10)
-    system_prompt: str = Field(min_length=20)
-    model: str | None = None
-    tools: list[str] = Field(default_factory=list)
-
-class SubAgentsConfig(RootModel[dict[str, SubAgentConfig]]):
-    """Schema for the entire subagents.yaml file."""
-    pass
-
-def validate_subagent_config(config_path: Path) -> dict:
-    """Load and validate a subagents YAML file.
-
-    Raises ValidationError if config is invalid.
-    """
-    with open(config_path) as f:
-        raw_config = yaml.safe_load(f)
-
-    # Validate with Pydantic V2
-    validated = SubAgentsConfig(raw_config)
-    return validated.model_dump()
-
-# Test with valid config
-try:
-    config = validate_subagent_config(Path("subagents.yaml"))
-    print("✓ Config is valid")
-except ValidationError as e:
-    print("✗ Config validation failed:")
-    print(e)
+include::example$08/validation.py[]
 EOF
 ----
 
@@ -858,10 +430,7 @@ EOF
 [source,role="execute"]
 ----
 cat > invalid_subagents.yaml << 'EOF'
-researcher:
-  description: "Too short"  # Less than 10 chars
-  system_prompt: "Also short"  # Less than 20 chars
-  model: anthropic:claude-haiku-4-5-20251001
+include::example$08/invalid_subagents.yaml[]
 EOF
 ----
 
@@ -874,18 +443,7 @@ Run::
 [source,role="execute"]
 ----
 cat > test_validation.py << 'EOF'
-from pathlib import Path
-from validation import validate_subagent_config
-from pydantic import ValidationError
-
-# Test invalid config
-try:
-    config = validate_subagent_config(Path("invalid_subagents.yaml"))
-    print("✓ Config is valid")
-except ValidationError as e:
-    print("✗ Config validation failed:")
-    for error in e.errors():
-        print(f"  - {error['loc']}: {error['msg']}")
+include::example$08/test_validation.py[]
 EOF
 ----
 
@@ -893,18 +451,7 @@ Code Preview::
 +
 [source,python]
 ----
-from pathlib import Path
-from validation import validate_subagent_config
-from pydantic import ValidationError
-
-# Test invalid config
-try:
-    config = validate_subagent_config(Path("invalid_subagents.yaml"))
-    print("✓ Config is valid")
-except ValidationError as e:
-    print("✗ Config validation failed:")
-    for error in e.errors():
-        print(f"  - {error['loc']}: {error['msg']}")
+include::example$08/test_validation.py[]
 ----
 ====
 
@@ -927,19 +474,7 @@ uv run test_validation.py
 [source,role="execute"]
 ----
 cat > test_validation2.py << 'EOF'
-from pathlib import Path
-from validation import validate_subagent_config
-from pydantic import ValidationError
-
-# Test valid config
-try:
-    config = validate_subagent_config(Path("subagents.yaml"))
-    print("✓ Config is valid")
-    print(f"  Loaded {len(config)} subagents")
-except ValidationError as e:
-    print("✗ Config validation failed:")
-    for error in e.errors():
-        print(f"  - {error['loc']}: {error['msg']}")
+include::example$08/test_validation2.py[]
 EOF
 ----
 

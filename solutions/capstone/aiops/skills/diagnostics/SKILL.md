@@ -100,24 +100,24 @@ description: Diagnostic decision trees and failure mode knowledge for determinin
 
 ```
 START: Service degradation or failure
-  |
+  ↓
 [Check recent changes]
-  -> Recent deployment? -> Likely: Code regression or config change
-  -> Infrastructure change? -> Likely: Resource/network issue
-  -> No changes? -> Continue to symptoms
-  |
+  → Recent deployment? → Likely: Code regression or config change
+  → Infrastructure change? → Likely: Resource/network issue
+  → No changes? → Continue to symptoms
+  ↓
 [Examine error patterns]
-  -> OOM/memory errors? -> Run OOM diagnostics
-  -> Connection errors? -> Run connection pool diagnostics
-  -> Disk errors? -> Run disk space diagnostics
-  -> Network/timeout? -> Run network diagnostics
-  -> Certificate errors? -> Run certificate diagnostics
-  |
+  → OOM/memory errors? → Run OOM diagnostics
+  → Connection errors? → Run connection pool diagnostics
+  → Disk errors? → Run disk space diagnostics
+  → Network/timeout? → Run network diagnostics
+  → Certificate errors? → Run certificate diagnostics
+  ↓
 [Validate hypothesis]
-  -> Query metrics to confirm
-  -> Check correlating events
-  -> Assess confidence (high/medium/low)
-  |
+  → Query metrics to confirm
+  → Check correlating events
+  → Assess confidence (high/medium/low)
+  ↓
 [Recommend remediation]
 ```
 
